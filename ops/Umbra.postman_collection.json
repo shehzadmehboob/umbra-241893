@@ -100,9 +100,61 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"action\": \"plan\", \"sites\": [\"Bannu\", \"Dadu\", \"Gul\", \"Jhelum\", \"Kaghan\"], \"key\": \"{{$guid}}\", \"version\": 0}"
+          "raw": "{\"action\": \"plan\", \"sites\": [\"Bannu\", \"Dadu\", \"Gul\", \"Jhelum\", \"Kaghan\"], \"key\": \"{{key}}\", \"version\": 0}"
         }
-      }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('key', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('accepted or conflicting', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send the same command again",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/night/{{campaign}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"plan\", \"sites\": [\"Bannu\", \"Dadu\", \"Gul\", \"Jhelum\", \"Kaghan\"], \"key\": \"{{key}}\", \"version\": 0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.test('replayed', () => pm.expect(pm.response.headers.get('X-Replayed')).to.eql('true'));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Ledger",
@@ -137,6 +189,230 @@
           }
         ]
       }
+    },
+    {
+      "name": "Compare policies, one extra credit",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/compare?extra=1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Compare policies, one extra credit: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare without a station",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/compare?exclude=Kaghan",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Compare without a station: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score a selection",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/score?sites=Dadu,Gul",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Score a selection: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forecast reliability by zone",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/forecast?zone=N",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Forecast reliability by zone: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Opening version",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/night/{{campaign}}?at=0",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Opening version: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown version is refused",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/night/{{campaign}}?at=999",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Unknown version is refused: 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publication",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/night/{{campaign}}/publication",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Publication: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export evidence",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/night/{{campaign}}/export",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Export evidence: 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [

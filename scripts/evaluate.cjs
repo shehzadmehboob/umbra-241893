@@ -1,31 +1,13 @@
+// Held-out comparison on nights 91-120. Optional: station=Gul or zone=N
 const rows = require("../data/nights.json");
-const { probability } = require("../dist/sky");
-const train = rows.filter((r) => r.night <= 90),
-  test = rows.filter((r) => r.night > 90);
-const mean = (a) => a.reduce((n, v) => n + v, 0) / a.length;
-const constant = mean(train.map((s) => s.usable));
-function summary(predict) {
-  const bins = Array.from({ length: 5 }, () => []);
-  const obs = test.map((row) => {
-    const p = predict(row);
-    bins[Math.min(4, Math.floor(p * 5))].push({ p, y: row.usable });
-    return (p - row.usable) ** 2;
-  });
-  return {
-    n: obs.length,
-    brier: mean(obs),
-    bands: bins.map((b, i) => ({
-      lower: i / 5,
-      n: b.length,
-      predicted: mean(b.map((s) => s.p)),
-      observed: mean(b.map((s) => s.y)),
-    })),
-  };
-}
-console.log(
-  JSON.stringify(
-    { constant: summary(() => constant), logit: summary(probability) },
-    null,
-    2,
-  ),
-);
+const { model, sky } = require("../dist/sky");
+const { forecast, measure } = require("../dist/domain/forecast");
+const [key, value] = (process.argv[2] || "").split("=");
+const ids = sky.stations
+  .filter((s) => !key || (key === "zone" ? s.zone : s.id) === value)
+  .map((s) => s.id);
+const test = rows.filter((r) => r.night > 90 && ids.includes(r.id));
+const out = {};
+for (const kind of ["constant", "logit", "table"])
+  out[kind] = measure(test, (r) => forecast(r, model, kind));
+console.log(JSON.stringify(out, null, 2));

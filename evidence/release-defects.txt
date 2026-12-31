@@ -1,0 +1,21 @@
+PASS Grazing station (d = R) is a MISS
+     expected null observed null
+PASS Local clock offset is subtracted
+     expected 0.98 observed 0.98
+PASS MISS against a disk whose first contact is at t = 0
+     expected 0.02 observed 0.020000000000000004
+PASS Same-zone sites share one visibility threshold
+     expected 0.1936972482978158 observed 0.1936972482978158
+PASS Wind is scaled exactly as in training
+     expected 0.8817080635951409 observed 0.8817080635951409
+PASS Posterior stays finite for very unlikely evidence
+     expected true observed true
+PASS HIT with equal contacts is refused
+     expected rejected 400 observed rejected 400
+PASS First revision must be 1
+     expected rejected 409 observed rejected 409
+PASS MISS may not carry contacts
+     expected rejected 400 observed rejected 400
+PASS Seal waits for every deployed site
+     expected rejected 409 observed rejected 409
+10 of 10 hold

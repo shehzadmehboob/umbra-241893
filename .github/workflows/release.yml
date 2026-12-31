@@ -5,49 +5,92 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: sky, POSTGRES_PASSWORD: sky, POSTGRES_DB: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U sky" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      TEST_DATABASE_URL: postgres://sky:sky@127.0.0.1:5432/postgres
+      TEST_REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 22, cache: npm}
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run check
-      - run: npm run build && npm test
-      - run: node scripts/setup.cjs && docker build -t umbra:local . && docker compose up --no-build -d --wait
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - run: mkdir -p results && npm run train -- --check
+      - run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/unit.xml tests/*.test.cjs
+      - run: node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/integration.xml tests/integration/*.test.cjs
+      - run: npx playwright-core install --with-deps chromium
+      - run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/browser.xml tests/browser/*.test.cjs
       - if: always()
-        run: docker compose down
+        uses: actions/upload-artifact@v4
+        with: { name: test-results, path: results }
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
     runs-on: ubuntu-latest
-    permissions: {contents: read, packages: write}
+    permissions: { contents: read, packages: write }
     outputs:
       image: ${{ steps.image.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          node scripts/setup.cjs
+          docker build -t umbra:local .
+      - uses: aquasecurity/trivy-action@0.33.1
+        with: { image-ref: "umbra:local", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1", format: json, output: scan.json }
+      - run: RELEASE=$GITHUB_SHA docker compose up --no-build -d --wait
+      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
+      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs healthy
+      - if: always()
+        run: docker compose down -v
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # The image pushed is the one that was just scanned and exercised.
       - id: image
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build -t "$repo:$GITHUB_SHA" .
+          docker tag umbra:local "$repo:$GITHUB_SHA"
           docker push "$repo:$GITHUB_SHA"
-          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
-  deploy:
+          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "{\"commit\":\"$GITHUB_SHA\",\"image\":\"$ref\",\"run\":\"$GITHUB_RUN_ID\"}" > release.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: release-record, path: "release.json\nscan.json\nevidence/load-*.json" }
+  staging:
     if: vars.ENABLE_RELEASE == 'yes'
     needs: publish
-    runs-on: [self-hosted, umbra]
-    environment: observatory
-    concurrency: umbra-release
-    steps:
+    runs-on: [self-hosted, umbra-staging]
+    environment: staging
+    concurrency: umbra-staging
+    steps: &promote
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 22}
+        with: { node-version: 22 }
       - run: bash ops/release.sh
         env:
           IMAGE: ${{ needs.publish.outputs.image }}
+          RELEASE: ${{ github.sha }}
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
+  # Protect this environment with a required reviewer in the repository settings.
+  examination:
+    if: vars.ENABLE_RELEASE == 'yes'
+    needs: [publish, staging]
+    runs-on: [self-hosted, umbra]
+    environment: observatory
+    concurrency: umbra-release
+    steps: *promote

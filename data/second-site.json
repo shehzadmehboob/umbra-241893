@@ -1,0 +1,93 @@
+{
+  "speed": 8,
+  "budget": 4,
+  "limit": 2,
+  "stations": [
+    {
+      "id": "First",
+      "x": -5,
+      "y": -2,
+      "zone": "L",
+      "cost": 2,
+      "clock": 0,
+      "cloud": 5,
+      "humidity": 30,
+      "wind": 4
+    },
+    {
+      "id": "Second",
+      "x": -5,
+      "y": -5,
+      "zone": "L",
+      "cost": 2,
+      "clock": 0,
+      "cloud": 35,
+      "humidity": 30,
+      "wind": 4
+    },
+    {
+      "id": "Third",
+      "x": 6,
+      "y": -7,
+      "zone": "M",
+      "cost": 2,
+      "clock": 0,
+      "cloud": 40,
+      "humidity": 30,
+      "wind": 4
+    },
+    {
+      "id": "Fourth",
+      "x": -2,
+      "y": 1,
+      "zone": "M",
+      "cost": 3,
+      "clock": 0,
+      "cloud": 30,
+      "humidity": 30,
+      "wind": 4
+    },
+    {
+      "id": "Fifth",
+      "x": -3,
+      "y": -1,
+      "zone": "N",
+      "cost": 3,
+      "clock": 0,
+      "cloud": 25,
+      "humidity": 30,
+      "wind": 4
+    },
+    {
+      "id": "Sixth",
+      "x": 0,
+      "y": 7,
+      "zone": "N",
+      "cost": 4,
+      "clock": 0,
+      "cloud": 10,
+      "humidity": 30,
+      "wind": 4
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "P",
+      "centre": 3,
+      "radius": 5,
+      "weight": 5
+    },
+    {
+      "id": "Q",
+      "centre": 0,
+      "radius": 5,
+      "weight": 2
+    },
+    {
+      "id": "R",
+      "centre": -5,
+      "radius": 5,
+      "weight": 6
+    }
+  ]
+}

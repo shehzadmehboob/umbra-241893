@@ -1,11 +1,69 @@
 {
   "version": "logit-1",
+  "selected": "logit",
+  "features": [
+    "cloud",
+    "humidity",
+    "wind"
+  ],
+  "scale": {
+    "cloud": 100,
+    "humidity": 100,
+    "wind": 25
+  },
   "w": [
     3.7757932869047997,
     -4.964194317185545,
     -1.094319085436536,
     -1.3870922932963592
   ],
+  "constant": 0.5212962962962963,
+  "table": {
+    "width": 20,
+    "values": [
+      0.8625592417061612,
+      0.7372881355932204,
+      0.5113122171945701,
+      0.32589285714285715,
+      0.13131313131313133
+    ]
+  },
   "brier": 0.17554924038273875,
-  "trainingRows": 1080
+  "development": {
+    "constant": 0.2492888888888894,
+    "logit": 0.17469247158173826,
+    "table": 0.18538585049413123
+  },
+  "evaluation": {
+    "constant": 0.2525831618655689,
+    "logit": 0.17554924038273875,
+    "table": 0.1892043784392598
+  },
+  "trainingRows": 1080,
+  "split": {
+    "fit": [
+      1,
+      75
+    ],
+    "development": [
+      76,
+      90
+    ],
+    "refit": [
+      1,
+      90
+    ],
+    "final": [
+      91,
+      120
+    ]
+  },
+  "training": {
+    "epochs": 160,
+    "rate": 0.025,
+    "start": 0,
+    "seed": null
+  },
+  "command": "npm run train",
+  "tolerance": 1e-9
 }

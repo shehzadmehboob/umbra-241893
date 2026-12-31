@@ -1,153 +1,63 @@
-import { compare as comparePlans, review } from "./compare";
 import "reflect-metadata";
+import { Module, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  UseGuards,
-  Module,
-  Param,
-  Query,
-  Req,
-  Injectable,
-  ExecutionContext,
-  BadRequestException,
-  UnauthorizedException,
-  ValidationPipe,
-  Header,
-} from "@nestjs/common";
-import { static as files, Request, Response, NextFunction } from "express";
-import { compare, hashSync } from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { randomUUID, randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-import { collectDefaultMetrics, register, Histogram } from "prom-client";
-import { init, db, Ledger } from "./store";
-import { Command, Login } from "./night";
-import { sky, chord, probability, model, search, evaluate } from "./sky";
-const secret = process.env.JWT_SECRET || randomBytes(48).toString("hex");
-if (
-  process.env.DATABASE_URL &&
-  (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
-)
-  throw new Error("Set a shared signing key");
-const credentials = new Map(
-  ["director", "observer", "analyst"].map((role) => {
-    const pass = process.env[role.toUpperCase() + "_PASSWORD"];
-    if (process.env.DATABASE_URL && !pass)
-      throw new Error("Configure role passwords");
-    return [role, hashSync(pass || role + "-local", 10)];
-  }),
-);
-const auth = { issuer: "umbra", audience: "console" };
-const latency = new Histogram({
-  name: "umbra_http_seconds",
-  help: "HTTP latency",
-  labelNames: ["method", "status"],
-  buckets: [0.005, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
-});
-collectDefaultMetrics();
-@Injectable()
-class Session {
-  canActivate(context: ExecutionContext) {
-    const req = context.switchToHttp().getRequest();
-    try {
-      const payload = jwt.verify(
-        (req.headers.authorization || "").replace(/^Bearer /, ""),
-        secret,
-        { ...auth, algorithms: ["HS256"] },
-      );
-      req.actor = payload.sub;
-    } catch {
-      throw new UnauthorizedException();
-    }
-    if (req.params.id && !/^[a-z0-9-]{1,40}$/.test(req.params.id))
-      throw new BadRequestException("Invalid campaign");
-    return true;
-  }
-}
-@Controller()
-class Public {
-  @Get("health") async health() {
-    await db.query("SELECT 1");
-    return { ok: true, node: hostname() };
-  }
-  @Get("metrics")
-  @Header("Content-Type", "text/plain; version=0.0.4")
-  metrics() {
-    return register.metrics();
-  }
-  @Post("login") async login(@Body() input: Login) {
-    if (!(await compare(input.password, credentials.get(input.name)!)))
-      throw new UnauthorizedException();
-    return {
-      role: input.name,
-      token: jwt.sign({}, secret, {
-        ...auth,
-        subject: input.name,
-        expiresIn: "45m",
-      }),
-    };
-  }
-}
-@Controller("api")
-@UseGuards(Session)
-class ConsoleApi {
-  constructor(private readonly ledger: Ledger) {}
-  @Get("sky") catalogue() {
-    return {
-      ...sky,
-      model,
-      stations: sky.stations.map((s) => ({
-        ...s,
-        p: probability(s),
-        predictions: sky.hypotheses.map((h) => chord(s, h, sky.speed)),
-      })),
-    };
-  }
-  @Get("search") solve(@Query("exclude") exclude = "") {
-    return search(sky, exclude.split(","));
-  }
-  @Get("compare") plans(
-    @Query("exclude") exclude = "",
-    @Query("extra") extra = "0",
-  ) {
-    return comparePlans(exclude.split(","), Number(extra));
-  }
-  @Get("night/:id/review") async review(
-    @Param("id") id: string,
-    @Query("omit") omit?: string,
-    @Query("at") at?: string,
-  ) {
-    return review(
-      await this.ledger.read(id, at === undefined ? undefined : Number(at)),
-      omit,
-    );
-  }
-  @Get("score") score(@Query("sites") sites = "") {
-    return evaluate(sky, sites.split(","));
-  }
-  @Get("night/:id") state(@Param("id") id: string, @Query("at") at?: string) {
-    return this.ledger.read(id, at === undefined ? undefined : Number(at));
-  }
-  @Get("night/:id/events") events(@Param("id") id: string) {
-    return this.ledger.events(id);
-  }
-  @Post("night/:id") command(
-    @Param("id") id: string,
-    @Body() c: Command,
-    @Req() req: Request & { actor: string },
-  ) {
-    return this.ledger.apply(id, c, req.actor);
-  }
-}
-@Module({ controllers: [Public, ConsoleApi], providers: [Session, Ledger] })
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { NextFunction, Response, static as files } from "express";
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { ConsoleController, PublicController } from "./http/controllers";
+import { ErrorShape } from "./http/errors";
+import { Call, SessionGuard } from "./http/session";
+import { db } from "./persistence/database";
+import { Ledger } from "./persistence/ledger";
+import { closeCache, connectCache } from "./platform/cache";
+import { latency } from "./platform/metrics";
+import { instance, release } from "./platform/runtime";
+@Module({
+  controllers: [PublicController, ConsoleController],
+  providers: [SessionGuard, Ledger],
+})
 class App {}
+function trace(req: Call, res: Response, next: NextFunction) {
+  req.request = randomUUID();
+  const stop = latency.startTimer();
+  res.setHeader("X-Request-Id", req.request);
+  res.setHeader("X-Node", instance);
+  res.setHeader("X-Release", release);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.path.startsWith("/api")) res.setHeader("Cache-Control", "no-store");
+  res.on("finish", () => {
+    const seconds = stop({
+      method: req.method,
+      route: String(req.route?.path ?? "static"),
+      status: String(res.statusCode),
+    });
+    if (req.path === "/metrics" || req.path === "/health") return;
+    // Never log headers or bodies: they carry passwords and bearer tokens.
+    console.log(
+      JSON.stringify({
+        at: new Date().toISOString(),
+        request: req.request,
+        node: instance,
+        release,
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        seconds,
+        actor: req.actor,
+        ...res.locals,
+      }),
+    );
+  });
+  next();
+}
 async function main() {
-  await init();
-  const app = await NestFactory.create(App);
+  await db.initialize();
+  connectCache();
+  const app = await NestFactory.create<NestExpressApplication>(App, {
+    logger: ["error", "warn"],
+  });
+  app.disable("x-powered-by");
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
@@ -155,33 +65,30 @@ async function main() {
       forbidNonWhitelisted: true,
     }),
   );
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    const request = randomUUID(),
-      stop = latency.startTimer();
-    res.setHeader("X-Request-Id", request);
-    res.setHeader("X-Node", hostname());
-    res.on("finish", () => {
-      const seconds = stop({
-        method: req.method,
-        status: String(res.statusCode),
-      });
-      console.log(
-        JSON.stringify({
-          request,
-          node: hostname(),
-          method: req.method,
-          path: req.path,
-          status: res.statusCode,
-          seconds,
-        }),
-      );
-    });
-    next();
-  });
-  app.use(files("public"));
+  app.useGlobalFilters(new ErrorShape());
+  app.use(trace);
+  app.use(files("public", { index: false }));
+  // Shared links such as /c/meridian/reconstruct?at=4 open the console.
+  app.use((req: Call, res: Response, next: NextFunction) =>
+    req.method === "GET" && /^\/($|login$|c\/)/.test(req.path)
+      ? res.sendFile(resolve("public/index.html"))
+      : next(),
+  );
   await app.listen(
     Number(process.env.PORT || 3000),
     process.env.HOST || "127.0.0.1",
   );
+  console.log(JSON.stringify({ event: "ready", node: instance, release }));
+  const stop = async () => {
+    await app.close();
+    closeCache();
+    await db.destroy().catch(() => undefined);
+    process.exit(0);
+  };
+  process.once("SIGTERM", stop);
+  process.once("SIGINT", stop);
 }
-void main();
+main().catch((e) => {
+  console.error(JSON.stringify({ event: "startup-refused", why: e.message }));
+  process.exit(1);
+});

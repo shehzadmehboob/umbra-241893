@@ -1,0 +1,21 @@
+FAIL Grazing station (d = R) is a MISS
+     expected null observed { start: 0, end: 0 }
+FAIL Local clock offset is subtracted
+     expected 0.98 observed 0.3605218523480135
+FAIL MISS against a disk whose first contact is at t = 0
+     expected 0.02 observed 0.98
+FAIL Same-zone sites share one visibility threshold
+     expected 0.18068703618036472 observed 0.23078285218615172
+FAIL Wind is scaled exactly as in training
+     expected 0.8817080635951409 observed 0.8513410258916319
+FAIL Posterior stays finite for very unlikely evidence
+     expected true observed false
+FAIL HIT with equal contacts is refused
+     expected rejected 400 observed 3
+FAIL First revision must be 1
+     expected rejected 409 observed 3
+FAIL MISS may not carry contacts
+     expected rejected 400 observed 3
+FAIL Seal waits for every deployed site
+     expected rejected 409 observed 3
+0 of 10 hold

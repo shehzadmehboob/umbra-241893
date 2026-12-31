@@ -1,0 +1,23 @@
+groups:
+  - name: umbra
+    rules:
+      - alert: RedundancyLost
+        expr: count(up{job="umbra"} == 1) < 2 or absent(up{job="umbra"} == 1)
+        for: 15s
+        labels: { severity: warning }
+        annotations:
+          summary: Fewer than two API replicas are answering
+          inspect: docker compose ps; docker compose logs --tail=50 east west
+          respond: docker compose up -d --no-build --no-deps east west
+          recovered: Both targets report up for 15 seconds and serve traffic
+      - alert: ExperienceDegraded
+        expr: >
+          (histogram_quantile(0.95, sum by (le) (rate(umbra_http_seconds_bucket{route!~"/health|/metrics"}[1m]))) > 0.5)
+          or (sum(rate(umbra_http_seconds_count{status=~"5.."}[1m])) / sum(rate(umbra_http_seconds_count[1m])) > 0.01)
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: p95 is over 500 ms, or more than 1 percent of responses fail
+          inspect: Latency and failure panels, then the request log for 5xx outcomes
+          respond: Check database health first, then lock waits, then the cache
+          recovered: Both conditions stay clear for one minute

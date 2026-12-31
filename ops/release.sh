@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
+# Promote one immutable image; restore the previous one if it does not prove itself.
 set -euo pipefail
-: "${IMAGE:?provide an immutable image reference}"
+: "${IMAGE:?provide an immutable image reference (name@sha256:...)}"
 : "${RELEASE_DIR:?private path on release host}"
+: "${RELEASE:?commit identifier expected from /health}"
+PROJECT=${PROJECT:-umbra}
 mkdir -p "$RELEASE_DIR"
 cp "$RELEASE_DIR/.env" .env
+trap 'rm -f .env' EXIT
 previous=$(cat "$RELEASE_DIR/active" 2>/dev/null || true)
-launch() {
-  IMAGE="$1" docker compose -p umbra up -d --no-build --wait --wait-timeout 150 || return 1
-  docker compose -p umbra exec -T edge nginx -s reload || return 1
-  curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health || return 1
+dc() { docker compose -p "$PROJECT" "$@"; }
+launch() { # image release
+  IMAGE="$1" RELEASE="$2" dc up -d --no-build --wait --wait-timeout 150 || return 1
+  local seen
+  seen=$(curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health) || return 1
+  case "$seen" in *"\"release\":\"$2\""*) ;; *) echo "unexpected release: $seen"; return 1 ;; esac
   BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs || return 1
 }
+[[ "$IMAGE" == *@sha256:* ]] || { echo "IMAGE must be pinned by digest"; exit 1; }
 docker pull "$IMAGE"
-if launch "$IMAGE"; then
-  printf '%s\n' "$IMAGE" > "$RELEASE_DIR/active"
+if [ -n "$previous" ]; then
+  dc exec -T db pg_dump -U sky -Fc sky > "$RELEASE_DIR/before-$RELEASE.dump"
+fi
+if launch "$IMAGE" "$RELEASE"; then
+  printf '%s %s\n' "$IMAGE" "$RELEASE" > "$RELEASE_DIR/active"
+  echo "released $RELEASE"
 else
-  if [ -n "$previous" ]; then launch "$previous"; fi
+  echo "release $RELEASE failed; restoring ${previous:-nothing}"
+  # Migrations only add, so the previous image runs on the newer schema.
+  if [ -n "$previous" ]; then launch ${previous}; fi
   exit 1
 fi
