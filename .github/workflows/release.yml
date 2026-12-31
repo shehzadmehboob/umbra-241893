@@ -46,7 +46,7 @@ jobs:
         with: { node-version: 22 }
       - run: |
           node scripts/setup.cjs
-          docker build -t umbra:local .
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t umbra:local .
       - uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with: { image-ref: "umbra:local", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "1", format: json, output: scan.json }
       - run: RELEASE=$GITHUB_SHA docker compose up --no-build -d --wait
@@ -64,7 +64,7 @@ jobs:
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker tag umbra:local "$repo:$GITHUB_SHA"
-          docker push "$repo:$GITHUB_SHA"
+          for n in 1 2 3; do docker push "$repo:$GITHUB_SHA" && break; [ $n = 3 ] && exit 1; sleep 10; done
           ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "{\"commit\":\"$GITHUB_SHA\",\"image\":\"$ref\",\"run\":\"$GITHUB_RUN_ID\"}" > release.json

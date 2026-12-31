@@ -42,7 +42,7 @@ Replace `data/sky.json` and restart, or set `SKY_FILE`. A broken catalogue stops
 
 On 31 December 2026 a deliberately broken image was rejected and the previous one restored. Meridian's nine decisions had the same checksum before and after. See `evidence/release-rollback.txt`.
 
-The Compose service itself was run on substitute base images, because the public registry was unreachable. `evidence/compose-exercise.txt` covers a stopped cache, a stopped and replaced replica, the alert, and load.
+The Compose service runs with the official images in the GitHub pipeline. It was also exercised locally on substitute base images. `evidence/compose-exercise.txt` covers a stopped cache, a stopped and replaced replica, the alert, and load.
 
 ## Incident report: lost replica, 31 December 2026
 

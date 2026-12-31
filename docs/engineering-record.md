@@ -40,5 +40,5 @@ In the browser, unsent drafts and unconfirmed commands stay in local storage by 
 - The local SQL.js profile is for one process only.
 - `npm audit` reports 3 moderate issues in dependencies inherited from the starter. The pipeline blocks on high.
 - Replicas share one image tag. Only `migrate` builds it, so builds cannot collide.
-- Grafana was not started; its queries were checked against live Prometheus (`evidence/dashboard-queries.txt`).
-- Not yet done: a usability session with a real person, an Agile board, a reviewed pull request, and a live GitHub Actions run.
+- The Grafana dashboard was not inspected visually; its queries were checked against live Prometheus (`evidence/dashboard-queries.txt`).
+- Not yet done: a usability session with a real person, an Agile board and a reviewed pull request.

@@ -116,6 +116,7 @@ npm start          then open http://127.0.0.1:3000</pre>
 docker compose up -d --build --wait      then open http://127.0.0.1:8080</pre>
 <p>The Docker passwords are in the <code>.env</code> file that the first command makes. For a new catalogue, replace <code>data/sky.json</code>, restart and open a new campaign name.</p>
 
-<h2>12. What is left</h2>
-<ul><li>The official Docker images could not be downloaded during testing, so I tested Docker with substitute images and PostgreSQL 16 instead of 17.<li>Grafana was not opened. I only checked that all its queries work in Prometheus.<li>The GitHub pipeline is written, but it has not been run on GitHub yet.<li>I didn't have time for a usability test with another person, an Agile board or a pull request review.</ul>
+<h2>12. GitHub and what is left</h2>
+<p>The code is on GitHub at <b>github.com/shehzadmehboob/umbra-241893</b>. On every push, GitHub checks the code, runs all the tests, scans the Docker image, starts the full Docker setup and runs a campaign and the load test on it. All of these passed on 31 December with the official images and PostgreSQL 17. The first run also helped me find a bug: my load test needed Meridian to exist already, so it failed on a fresh install. I fixed that.</p>
+<ul><li>The image is not deployed to staging or an exam server from GitHub, because that needs my own server. I tested the release and rollback script on a local registry instead.<li>Grafana starts, but I only checked that its queries work. I have not looked at the dashboard itself.<li>I didn't have time for a usability test with another person, an Agile board or a pull request review.</ul>
 </html>
