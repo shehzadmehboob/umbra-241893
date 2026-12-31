@@ -1,0 +1,3 @@
+27 ms  A holds campaign contended
+28 ms  C locked campaign unrelated without waiting
+4029 ms  B gave up: 55P03 canceling statement due to lock timeout

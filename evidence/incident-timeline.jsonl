@@ -2,3 +2,4 @@
 {"event":"alerts","at":"2026-12-31T08:29:57.786Z","state":"RedundancyLost:pending"}
 {"event":"alerts","at":"2026-12-31T08:30:12.162Z","state":"RedundancyLost:firing"}
 {"event":"west restored","at":"2026-12-31T08:30:22.418Z"}
+{"event":"alerts after recovery","at":"2026-12-31T08:30:40.060Z","state":"[]"}

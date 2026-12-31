@@ -1,0 +1,72 @@
+BEGIN
+CREATE SCHEMA
+SET
+CREATE TABLE
+INSERT 0 200000
+ANALYZE
+--- Latest version without the index
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=16327.71..16327.83 rows=1 width=4) (actual time=19.936..21.852 rows=1 loops=1)
+   Buffers: shared hit=14358
+   ->  Gather Merge  (cost=16327.71..16328.64 rows=8 width=4) (actual time=19.934..21.848 rows=1 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=14358
+         ->  Sort  (cost=15327.69..15327.70 rows=4 width=4) (actual time=13.681..13.682 rows=1 loops=3)
+               Sort Key: version DESC
+               Sort Method: top-N heapsort  Memory: 25kB
+               Buffers: shared hit=14358
+               Worker 0:  Sort Method: top-N heapsort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on decision  (cost=0.00..15327.67 rows=4 width=4) (actual time=0.281..13.642 rows=3 loops=3)
+                     Filter: ((campaign)::text = 'c777'::text)
+                     Rows Removed by Filter: 66663
+                     Buffers: shared hit=14286
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.147 ms
+ Execution Time: 21.871 ms
+(20 rows)
+
+--- Insert 1,000 events without the index
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Insert on decision (actual time=2.115..2.116 rows=0 loops=1)
+   Buffers: shared hit=3165 dirtied=75 written=75
+   ->  Function Scan on generate_series n (actual time=0.042..0.396 rows=1000 loops=1)
+         Buffers: shared hit=1000
+ Planning Time: 0.081 ms
+ Execution Time: 2.139 ms
+(6 rows)
+
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+--- Latest version with the unique (campaign, version) index
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..4.83 rows=1 width=4) (actual time=0.025..0.025 rows=1 loops=1)
+   Buffers: shared hit=1 read=3
+   ->  Index Only Scan Backward using by_version on decision  (cost=0.42..44.52 rows=10 width=4) (actual time=0.024..0.024 rows=1 loops=1)
+         Index Cond: (campaign = 'c777'::text)
+         Heap Fetches: 1
+         Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=9 read=2
+ Planning Time: 0.141 ms
+ Execution Time: 0.036 ms
+(10 rows)
+
+--- Insert 1,000 events with both indexes
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Insert on decision (actual time=4.570..4.571 rows=0 loops=1)
+   Buffers: shared hit=9178 read=7 dirtied=93 written=87
+   ->  Function Scan on generate_series n (actual time=0.045..0.486 rows=1000 loops=1)
+         Buffers: shared hit=1000
+ Planning Time: 0.058 ms
+ Execution Time: 4.592 ms
+(6 rows)
+
+ROLLBACK

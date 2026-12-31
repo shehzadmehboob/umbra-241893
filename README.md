@@ -35,6 +35,20 @@ To use a named campaign once, run the following command with an unused identifie
 
     node scripts/field.cjs data/meridian.json my-run
 
+Further checks, with PostgreSQL and Redis available locally:
+
+    npm run test:integration
+    CHROME_PATH=/path/to/chrome npm run test:browser
+
+Set TEST_DATABASE_URL and TEST_REDIS_URL if they are not on the default ports. Run npm run build first.
+
+## Documents
+
+- docs/engineering-record.md: structure, decisions and known limits
+- docs/operations.md: launch, new catalogue, alerts, restore, incident report
+- docs/model-record.md and docs/ai-record.md
+- evidence: saved outputs. node scripts/debate.cjs repeats the second-site comparison.
+
 ## Data and builds
 
 - data/sky.json is the scenario loaded when the server starts. Keep input sets with their matching releases.
@@ -53,7 +67,7 @@ Install Docker with Compose v2. Start in a fresh copy or stop the single-process
     docker compose up -d --build --wait
     docker compose ps
 
-Open http://127.0.0.1:8080/ and sign in with the matching role password from .env. Keep local login values separate from the network environment. Grafana runs at http://127.0.0.1:3100/ with user admin and GRAFANA_PASSWORD. Open the Umbra dashboard. Prometheus runs at http://127.0.0.1:9090/. PostgreSQL initialises the schema on first use of the named volume. Use docker compose down to stop the stack while retaining the database.
+Open http://127.0.0.1:8080/ and sign in with the matching role password from .env. Keep local login values separate from the network environment. Grafana runs at http://127.0.0.1:3100/ with user admin and GRAFANA_PASSWORD. Open the Umbra dashboard. Prometheus runs at http://127.0.0.1:9090/. The migrate service applies versioned migrations before the replicas start. Use docker compose down to stop the stack while retaining the database.
 
 Set BASE_URL in the second shell to http://127.0.0.1:8080 using export BASE_URL=http://127.0.0.1:8080 in bash or $env:BASE_URL="http://127.0.0.1:8080" in PowerShell. Then run the following commands.
 

@@ -1,0 +1,95 @@
+{
+  "campaign": "meridian",
+  "version": 9,
+  "phase": "Sealed",
+  "sites": [
+    "Bannu",
+    "Dadu",
+    "Gul",
+    "Jhelum",
+    "Kaghan"
+  ],
+  "reports": [
+    {
+      "station": "Bannu",
+      "kind": "MISS",
+      "revision": 1
+    },
+    {
+      "station": "Dadu",
+      "kind": "HIT",
+      "revision": 1,
+      "start": -1490,
+      "end": 10
+    },
+    {
+      "station": "Jhelum",
+      "kind": "HIT",
+      "revision": 1,
+      "start": -140,
+      "end": 1340
+    },
+    {
+      "station": "Kaghan",
+      "kind": "MISS",
+      "revision": 1
+    },
+    {
+      "station": "Gul",
+      "kind": "HIT",
+      "revision": 2,
+      "start": -1325,
+      "end": 1175
+    }
+  ],
+  "conditions": "46a0ee995238cceb",
+  "verdict": "H4",
+  "sum": 0.9999999999999998,
+  "posterior": [
+    {
+      "id": "H4",
+      "centre": 0,
+      "radius": 10,
+      "p": 0.9982154691919074
+    },
+    {
+      "id": "H5",
+      "centre": 2,
+      "radius": 8,
+      "p": 0.0015265934230644128
+    },
+    {
+      "id": "H1",
+      "centre": -7,
+      "radius": 6,
+      "p": 0.00022677266347928698
+    },
+    {
+      "id": "H3",
+      "centre": -2,
+      "radius": 7,
+      "p": 0.00002619800962608998
+    },
+    {
+      "id": "H7",
+      "centre": 8,
+      "radius": 6,
+      "p": 0.0000027064321951604903
+    },
+    {
+      "id": "H2",
+      "centre": -5,
+      "radius": 9,
+      "p": 0.000002260260575755072
+    },
+    {
+      "id": "H6",
+      "centre": 6,
+      "radius": 7,
+      "p": 1.915180973256074e-11
+    }
+  ],
+  "statement": "Campaign meridian, version 9: 5 stations with clear readings support candidate H4 at 99.8%, a disk of radius 10 km centred at y = 0 km. The next candidate, H5, holds 0.2%. Umbra compared 7 candidate shadows chosen before the event; it did not measure the asteroid directly. The radius is a property of the best-supported candidate, not a measured size.",
+  "agrees": true,
+  "earliestDivergence": null
+}
