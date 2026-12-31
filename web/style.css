@@ -800,6 +800,16 @@ button.site[aria-pressed="true"] {
     width: 100%;
     height: auto;
   }
+  .chord text {
+    font-size: 20px;
+  }
+  .paper .row {
+    --bs-gutter-y: 0;
+    margin-top: 1.5rem;
+  }
+  h2 {
+    break-after: avoid;
+  }
   .row > section {
     flex: 0 0 100%;
     max-width: 100%;

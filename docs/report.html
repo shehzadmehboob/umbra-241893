@@ -38,7 +38,7 @@ Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. 
 <h3>When the connection fails</h3><p>An unanswered command is kept on the device and marked unconfirmed. Sending it again uses the same key, so it cannot be recorded twice.</p></div>
 <figure><img src="screens/observe-phone.png"><figcaption>Observe at 390 pixels.</figcaption></figure></div>
 
-<h2 class="page">3. Defects found in the starter</h2>
+<h2>3. Defects found in the starter</h2>
 <p>The starter's own seven tests passed while these rules were wrong. The first ten can be repeated with <code>node scripts/baseline-repro.cjs dist</code>: none hold on the original, and all ten hold now.</p>
 <table><thead><tr><th style="width:47%">Inherited behaviour<th>Corrected behaviour</thead>
 <tr><td>The clock offset was added to readings<td>Network time is the local reading minus the offset
@@ -57,7 +57,7 @@ Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. 
 <tr><td>A new catalogue changed old campaigns<td>Catalogue and model are frozen with the campaign
 <tr><td><code>/metrics/</code> slipped past the public block<td>Every spelling is blocked</table>
 
-<h2 class="page">4. Choosing the network</h2>
+<h2>4. Choosing the network</h2>
 <table><thead><tr><th>Question<th>Best network<th class="n">Credits<th class="n">Score</thead>
 <tr><td>Reference campaign<td>Bannu, Chitral, Dadu, Jhelum, Kaghan<td class="n">14<td class="n">0.368430
 <tr><td>One extra credit<td>No change<td class="n">14<td class="n">0.368430
@@ -65,7 +65,7 @@ Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. 
 <tr><td>Sites above 70%<td>Nine qualify; the same four fit<td class="n">14<td class="n">0.280499
 <tr><td>Without Kaghan<td>Bannu, Dadu, Eagle, Gul, Jhelum<td class="n">14<td class="n">0.365421
 <tr><td>Without Dadu<td>Bannu, Gul, Indus, Jhelum, Kaghan<td class="n">14<td class="n">0.337753</table>
-<ul><li><b>Why clear skies are not enough:</b> a site is useful only if one candidate darkens it and another does not. Jhelum has a 43% forecast but separates pairs that clearer sites cannot.<li><b>The extra credit</b> bought no new information. The best network still costs 14.<li><b>Method:</b> every feasible plan is scored. The largest assessed catalogue has 31,179 combinations at most, so no shortcut is needed.</ul>
+<ul><li><b>Why clear skies are not enough:</b> a site is useful only if one candidate darkens it and another does not. Jhelum has only a 43% forecast, yet its position earns it a place in the best network.<li><b>The extra credit</b> bought no new information. The best network still costs 14.<li><b>Method:</b> every feasible plan is scored. The largest assessed catalogue has 31,179 combinations at most, so no shortcut is needed.</ul>
 <h3>The second-site debate</h3>
 <p>In <code>data/second-site.json</code>, sites First and Second share a weather zone, and First + Third is the best plan at 0.286956. Moving only Second to a separate zone makes First + Second best at 0.290160. The move gains 0.003204, because the two sites no longer depend on the same sky. This rests on the simulation's zone rule and does not prove how real neighbouring sites behave.</p>
 
@@ -74,7 +74,7 @@ Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. 
 <tr><td>Constant<td class="n">0.2493<td class="n">0.2526<tr><td><b>Logistic regression, in use</b><td class="n">0.1747<td class="n">0.1755<tr><td>Cloud-band table<td class="n">0.1854<td class="n">0.1892</table>
 <ul><li>Models were fitted on nights 1 to 75 and chosen on 76 to 90. The final test used 360 rows from nights 91 to 120.<li>The forecast is slightly optimistic on the final nights: 45% were usable, against 52% in training.<li>One station has only 30 final nights, about six in each probability band, so station-level results are weak evidence.<li><b>Effect on the decision:</b> a constant forecast would send Gul and Indus. The trained model sends Chitral and Kaghan instead.<li>The archive is synthetic. The model must not be used for real telescopes.</ul>
 
-<h2 class="page">6. Campaign Meridian</h2>
+<h2>6. Campaign Meridian</h2>
 <table><thead><tr><th>Station<th>Effective reading<th class="n">Local time, ms<th class="n">Network time, ms<th class="n">H4 predicts, ms</thead>
 <tr><td>Bannu<td>MISS, revision 1<td class="n">none<td class="n">none<td class="n">stays visible
 <tr><td>Dadu<td>HIT, revision 1<td class="n">−1490 to 10<td class="n">−1490 to 10<td class="n">−1500 to 0
@@ -90,7 +90,7 @@ Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. 
 <h2>7. Protecting the record</h2>
 <ul><li><b>One decision, one record.</b> When 24 different first decisions arrived together at two replicas, one was accepted and 23 received 409. The same command sent 12 times was recorded once.<li><b>Locks.</b> Each command locks its campaign name, then its row. Waiting stops after four seconds with a safe-to-retry answer. Other campaigns carry on.<li><b>History.</b> The database refuses to update or delete journal entries. Version zero is the opening state, and version n is the first n decisions.<li><b>Replay.</b> <code>scripts/replay.cjs</code> recalculates a result from the exported file and names the first difference. A backup restored into a second database replayed identically.<li><b>Index.</b> With 200,000 events, finding the latest version fell from 21.9 ms to 0.04 ms. Adding 1,000 events rose from 2.1 to 4.6 ms.</ul>
 
-<h2 class="page">8. Running, failing and recovering</h2>
+<h2>8. Running, failing and recovering</h2>
 <table><thead><tr><th>1,000 operations, 20 clients<th class="n">Per second<th class="n">p50<th class="n">p95<th class="n">Live-read p95<th class="n">Failures</thead>
 <tr><td>Healthy, full speed<td class="n">620<td class="n">28.4 ms<td class="n">63.7 ms<td class="n">59.5 ms<td class="n">0
 <tr><td>Healthy, paced<td class="n">22<td class="n">4.3 ms<td class="n">8.7 ms<td class="n">6.7 ms<td class="n">0

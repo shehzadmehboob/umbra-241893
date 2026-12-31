@@ -34,9 +34,19 @@ Replace `data/sky.json` and restart, or set `SKY_FILE`. A broken catalogue stops
     docker compose exec -T db createdb -U sky restored
     docker compose exec -T db pg_restore -U sky -d restored < umbra.dump
 
+## Release and roll back
+
+`ops/release.sh` takes an image pinned by digest, saves a database dump, starts the release, checks its identifier and runs a full campaign. If any step fails it restores the previous image.
+
+    IMAGE=registry/umbra@sha256:... RELEASE=commit RELEASE_DIR=/private/path bash ops/release.sh
+
+On 31 December 2026 a deliberately broken image was rejected and the previous one restored. Meridian's nine decisions had the same checksum before and after. See `evidence/release-rollback.txt`.
+
+The Compose service itself was run on substitute base images, because the public registry was unreachable. `evidence/compose-exercise.txt` covers a stopped cache, a stopped and replaced replica, the alert, and load.
+
 ## Incident report: lost replica, 31 December 2026
 
-Run directly on this machine (2 cores, PostgreSQL 16, Redis, NGINX, two Node processes), not in Docker.
+This run used processes started directly on one machine (2 cores, PostgreSQL 16, Redis, NGINX, two Node processes), not in Docker.
 
 - **08:29:51 UTC:** replica `west` was killed (SIGKILL) during 1,000 operations from 20 clients.
 - **08:30:12:** RedundancyLost fired, 21 seconds later.

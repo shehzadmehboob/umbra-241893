@@ -9,3 +9,5 @@ Claude (Anthropic) was used throughout, as the examination permits: reading the 
 | The posterior is correct | Pairwise-odds calculation sharing no code | Within 1e-9 |
 | Retried commands are recorded once | 12 simultaneous sends to two replicas | One journal entry, identical replies |
 | Phone layout fits 390 pixels | Browser test measuring overflow | Failed first at 8 px, then corrected |
+| A failed release restores the previous one | Broken image pushed through `ops/release.sh` | Restored, records unchanged |
+| The publication prints correctly | Printed to PDF and inspected | Failed first: menu shown and chart cut off. Corrected and tested |
