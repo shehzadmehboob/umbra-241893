@@ -46,6 +46,7 @@ Set TEST_DATABASE_URL and TEST_REDIS_URL if they are not on the default ports. R
 
 - docs/engineering-record.md: structure, decisions and known limits
 - docs/operations.md: launch, new catalogue, alerts, restore, incident report
+- docs/release-record.md: work items, image digest, rollback and definition of done
 - docs/model-record.md and docs/ai-record.md
 - evidence: saved outputs. node scripts/debate.cjs repeats the second-site comparison.
 
