@@ -41,4 +41,4 @@ In the browser, unsent drafts and unconfirmed commands stay in local storage by 
 - `npm audit` reports 3 moderate issues in dependencies inherited from the starter. The pipeline blocks on high.
 - Replicas share one image tag. Only `migrate` builds it, so builds cannot collide.
 - The Grafana dashboard was not inspected visually; its queries were checked against live Prometheus (`evidence/dashboard-queries.txt`).
-- Not yet done: a usability session with a real person, an Agile board and a reviewed pull request.
+- Not yet done: a usability session with a real person.
