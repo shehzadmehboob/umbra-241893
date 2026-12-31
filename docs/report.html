@@ -12,7 +12,8 @@ code,pre{font:9.5pt "DejaVu Sans Mono",monospace}pre{background:#f8efe4;padding:
 .two{display:grid;grid-template-columns:1.62fr 1fr;gap:14pt;align-items:start}ul{padding-left:14pt;margin:0 0 8pt}li{margin-bottom:3pt}.page{break-before:page}.key{background:#f8efe4;border-radius:8px;padding:10pt 13pt;margin:10pt 0}
 .key p:last-child{margin:0}
 .fig{margin:8pt 0 12pt}.fig img{margin:0;border-radius:6px}.fig figcaption{text-align:center;margin-top:4pt}
-.pair{display:flex;gap:9pt;align-items:stretch}.pair img:first-child{flex:1.7786 1 0;min-width:0;width:0}.pair img:last-child{flex:.4621 1 0;min-width:0;width:0}
+.pair{display:flex;gap:9pt;align-items:stretch}.pair img:first-child{flex:1.7786 1 0;min-width:0;width:0}.pair img:last-child{flex:.5532 1 0;min-width:0;width:0}
+table{break-inside:avoid}table.long{break-inside:auto}
 </style>
 <h1>Umbra</h1>
 <p style="margin-top:8pt">CS-301L Full Stack Web Development Lab, final exam report, 31 December 2026<br>
@@ -43,7 +44,7 @@ Shehzad Mehboob, 241893, BSCS-5A, Air University<br>Submitted to Mr. Obaid Ullah
 
 <h2>4. Problems I found in the starter</h2>
 <p>This was the tricky part, because the starter looked like it was working. These are the main problems and what I did about them.</p>
-<table><thead><tr><th style="width:48%">What was wrong<th>What it does now</thead>
+<table class="long"><thead><tr><th style="width:48%">What was wrong<th>What it does now</thead>
 <tr><td>It added the clock offset<td>It subtracts it
 <tr><td>A station exactly on the edge of the disk was a HIT<td>It is a MISS, as the paper says
 <tr><td>A disappearance starting at 0 ms was ignored<td>It counts properly
