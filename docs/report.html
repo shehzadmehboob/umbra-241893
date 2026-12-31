@@ -17,106 +17,50 @@ table{break-inside:avoid}table.long{break-inside:auto}
 </style>
 <h1>Umbra</h1>
 <p style="margin-top:8pt">CS-301L Full Stack Web Development Lab, final exam report, 31 December 2026<br>
-Shehzad Mehboob, 241893, BSCS-5A, Air University<br>Submitted to Mr. Obaid Ullah Khan</p>
-
-<h2>1. What this project is</h2>
-<p>Umbra is a system for a night when an asteroid passes in front of a star. The star disappears for a second or two, but only for telescopes standing in the right place. We have limited credits, so we can't send every telescope. After the event we have to say which shadow path makes the most sense.</p>
-<p>I was given a starter project that ran fine and passed its own tests, but many of its rules did not match the exam paper. So my work had two parts: first fix the rules, then build the full app around them.</p>
-<p>There are three users. The <b>director</b> picks and locks the telescopes. The <b>observer</b> reports what each telescope saw. The <b>analyst</b> checks the evidence and publishes the result.</p>
-<div class="key"><p><b>My final answer for Meridian:</b> H4 is supported with 99.82%, from five clear stations. H4 is a disk of radius 10 km with its centre at y = 0 km. This doesn't mean we measured the asteroid as 10 km. It only means that H4 fits best out of the seven options we had.</p></div>
-
-<h2>2. What I used</h2>
-<table><thead><tr><th>Part<th>Technology<th>Why it is there</thead>
-<tr><td>Frontend<td>React, Redux, React Router, Bootstrap grid<td>The screens for all three users
-<tr><td>Backend<td>NestJS<td>Login, roles, validation and all the rules
-<tr><td>Database<td>PostgreSQL with TypeORM<td>Keeps every decision permanently
-<tr><td>Cache<td>Redis<td>Makes repeated reads faster
-<tr><td>Load balancer<td>NGINX<td>One address in front of two copies of the backend
-<tr><td>Monitoring<td>Prometheus and Grafana<td>Shows traffic and errors, and raises alerts</table>
-<p>When someone clicks a button, the browser sends the command with a unique key and the version it was looking at. The backend checks the role and the data, then the database locks that campaign and saves everything in one transaction. Other open browsers show the change in about three seconds.</p>
-
-<h2 class="page">3. The screens</h2>
-<p>I didn't want another normal dashboard, so I designed the app like one night. Planning happens at dusk, observing happens at night and the result comes at dawn. Each screen has its own colours for that time.</p>
-<figure class="fig"><img src="screens/plan.png"><figcaption>Plan. The dark circle is the asteroid's shadow. A station's light goes off when the shadow covers it.</figcaption></figure>
-<figure class="fig"><img src="screens/reconstruct.png"><figcaption>Reconstruct. The thick lines show how long the star was gone at each station, and they fit the H4 disk.</figcaption></figure>
-<figure class="fig page"><div class="pair"><img src="screens/observe.png"><img src="screens/observe-phone.png"></div><figcaption>Observe, on a laptop and on a phone.</figcaption></figure>
-<ul><li>The observer screen is dark red because astronomers use red light at night to protect their eyes. It is made for phones, with big buttons.<li>Many phone keypads don't have a minus sign, so I added a separate button for it. Contact times are often negative.<li>If the internet drops after pressing send, the app keeps the report and shows it as unconfirmed. Sending it again is safe, because it has the same key and can't be saved twice.<li>Everything on the map is also in a table, and the map works with the keyboard.</ul>
-
-<h2>4. Problems I found in the starter</h2>
-<p>This was the tricky part, because the starter looked like it was working. These are the main problems and what I did about them.</p>
-<table class="long"><thead><tr><th style="width:48%">What was wrong<th>What it does now</thead>
-<tr><td>It added the clock offset<td>It subtracts it
-<tr><td>A station exactly on the edge of the disk was a HIT<td>It is a MISS, as the paper says
-<tr><td>A disappearance starting at 0 ms was ignored<td>It counts properly
-<tr><td>Stations in the same weather zone were counted separately<td>Only the best one in each zone counts
-<tr><td>Wind was divided by 25 in training but 20 in the app<td>Both use 25
-<tr><td>Very unlikely readings gave NaN<td>I used logarithms, so it always gives a proper number
-<tr><td>A HIT could start and end at the same time<td>Rejected with 400
-<tr><td>Revision numbers could be skipped<td>It must be exactly the next one
-<tr><td>MISS and CLOUD accepted timings<td>Rejected with 400
-<tr><td>A campaign could be sealed after only one report<td>All stations must report first
-<tr><td>Ties between plans were not handled fully<td>Cost, then station count, then name
-<tr><td>Reusing a key with different data was sometimes accepted<td>Rejected with 409
-<tr><td>Old and live versions got mixed in the cache<td>Every version is cached separately
-<tr><td>Changing the catalogue changed old campaigns too<td>Each campaign keeps its own copy</table>
-<p>To see this yourself, run <code>node scripts/baseline-repro.cjs dist</code>. It checks ten of these rules. The original starter fails all ten and my version passes all ten.</p>
-
-<h2>5. Which telescopes to send</h2>
-<p>The best choice is <b>Bannu, Chitral, Dadu, Jhelum and Kaghan</b>. It uses all 14 credits and scores 0.368430. The app checks every possible plan, 996 in this case, so I know nothing better was missed.</p>
-<table><thead><tr><th>What if<th>Best network<th class="n">Credits<th class="n">Score</thead>
-<tr><td>Nothing changed<td>Bannu, Chitral, Dadu, Jhelum, Kaghan<td class="n">14<td class="n">0.368430
-<tr><td>One more credit<td>Same five<td class="n">14<td class="n">0.368430
-<tr><td>Only the clearest skies<td>Astore, Chitral, Eagle, Kaghan<td class="n">14<td class="n">0.280499
-<tr><td>Only sites above 70%<td>Nine qualify, but the same four fit<td class="n">14<td class="n">0.280499
-<tr><td>Kaghan not available<td>Bannu, Dadu, Eagle, Gul, Jhelum<td class="n">14<td class="n">0.365421
-<tr><td>Dadu not available<td>Bannu, Gul, Indus, Jhelum, Kaghan<td class="n">14<td class="n">0.337753</table>
-<p>The interesting thing is that clear sky alone is not enough. If every possible shadow looks the same from a station, that station tells us nothing, even with perfect weather. Jhelum has only a 43% chance of clear sky, but its position is useful, so it gets selected. The extra credit didn't help at all.</p>
-<p><b>Second site debate:</b> I made a small example in <code>data/second-site.json</code>. When both donated sites share a weather zone, First + Third is best (0.286956). When I move only Second to another zone, First + Second becomes best (0.290160). So yes, moving it helps here, because both sites are no longer hidden by the same clouds. This is only the simulation's rule, and real weather may behave differently.</p>
-
-<h2>6. Weather prediction</h2>
-<p>The model predicts whether the sky will be clear enough. It does not predict whether the asteroid will pass over the station. I compared three methods. A lower Brier score is better.</p>
-<table><thead><tr><th>Method<th class="n">Nights 76 to 90<th class="n">Nights 91 to 120</thead>
-<tr><td>Same value every time<td class="n">0.2493<td class="n">0.2526<tr><td><b>Logistic regression (used)</b><td class="n">0.1747<td class="n">0.1755<tr><td>Table by cloud level<td class="n">0.1854<td class="n">0.1892</table>
-<p>I trained on nights 1 to 75, picked the best method using 76 to 90 and kept 91 to 120 for the final check. The model is a little too positive on the last nights. For a single station there are only 30 nights to check, so I wouldn't trust the results of one station too much. With the simple constant forecast, the app would send Gul and Indus instead of Chitral and Kaghan.</p>
-
-<h2>7. Meridian, step by step</h2>
-<table><thead><tr><th>Station<th>Final reading<th class="n">Local time, ms<th class="n">Corrected time, ms<th class="n">H4 predicts, ms</thead>
-<tr><td>Bannu<td>MISS<td class="n">none<td class="n">none<td class="n">stays visible
-<tr><td>Dadu<td>HIT<td class="n">−1490 to 10<td class="n">−1490 to 10<td class="n">−1500 to 0
-<tr><td>Gul<td>CLOUD, then HIT (revision 2)<td class="n">−1325 to 1175<td class="n">−1375 to 1125<td class="n">−1375 to 1125
-<tr><td>Jhelum<td>HIT<td class="n">−140 to 1340<td class="n">−240 to 1240<td class="n">−250 to 1250
-<tr><td>Kaghan<td>MISS<td class="n">none<td class="n">none<td class="n">stays visible</table>
-<table><thead><tr><th>Candidate<th class="n">At the start<th class="n">After Dadu (version 4)<th class="n">Sealed (version 9)</thead>
-<tr><td><b>H4</b><td class="n">22.00%<td class="n">60.14%<td class="n"><b>99.82%</b><tr><td>H1<td class="n">12.00%<td class="n">32.72%<td class="n">0.02%<tr><td>H3<td class="n">18.00%<td class="n">5.27%<td class="n">under 0.01%<tr><td>H5<td class="n">14.00%<td class="n">0.78%<td class="n">0.15%<tr><td>H6<td class="n">11.00%<td class="n">0.62%<td class="n">under 0.01%<tr><td>H7<td class="n">7.00%<td class="n">0.39%<td class="n">under 0.01%<tr><td>H2<td class="n">16.00%<td class="n">0.08%<td class="n">under 0.01%</table>
-<p>After Dadu's report we still couldn't decide, because H1 and H4 both matched it. Then Gul and Jhelum also saw the star disappear. H1 says the star should stay visible at both places, so H1 was out and H4 was left.</p>
-<p>If all five stations had clouds, we would be back at the starting percentages and couldn't claim anything. And if two candidates predict exactly the same times everywhere, the app keeps both and says they can't be separated.</p>
-
-<h2>8. Keeping the data safe</h2>
-<ul><li><b>Two people at the same time:</b> I sent 24 different first decisions together to both servers. One was accepted and the other 23 got 409.<li><b>Same request again:</b> I sent one command 12 times and it was saved only once.<li><b>Locking:</b> only that one campaign is locked, so others keep working. A request waits four seconds at most.<li><b>History:</b> the database itself blocks editing or deleting old decisions.<li><b>Checking the result:</b> <code>scripts/replay.cjs</code> calculates everything again from the exported file. I also restored a backup into another database and got the same answer.<li><b>Index:</b> with 200,000 records, finding the latest version went from 21.9 ms to 0.04 ms. Saving 1,000 records became a bit slower, from 2.1 to 4.6 ms.</ul>
-
-<h2>9. Load test and failures</h2>
-<table><thead><tr><th>1,000 operations, 20 users<th class="n">Per second<th class="n">p50<th class="n">p95<th class="n">p95, live reads<th class="n">Failed</thead>
-<tr><td>Normal, full speed<td class="n">620<td class="n">28.4 ms<td class="n">63.7 ms<td class="n">59.5 ms<td class="n">0
-<tr><td>Normal, slower pace<td class="n">22<td class="n">4.3 ms<td class="n">8.7 ms<td class="n">6.7 ms<td class="n">0
-<tr><td>One server killed in between<td class="n">22<td class="n">4.1 ms<td class="n">9.0 ms<td class="n">6.8 ms<td class="n">0
-<tr><td>Inside Docker<td class="n">368<td class="n">50.9 ms<td class="n">122.3 ms<td class="n">111.5 ms<td class="n">0</table>
-<p>The target was under 500 ms, so it is well within the limit. The test machine had 2 cores and 8 GB of memory. When I killed one server, the other one took over and nothing failed. The alert came after 21 seconds and cleared when the server was back. I also stopped Redis, and a full campaign still completed. Then I released a broken version on purpose. The script rejected it and brought the old version back, with all of Meridian's data still the same.</p>
-
-<h2>10. Testing</h2>
-<p>There are 61 automated tests and all of them pass.</p>
-<ul><li><b>37 for calculations and rules.</b> The answers are compared with a separate calculation in <code>tests/reference.cjs</code>, using 40 random campaigns.<li><b>18 for the backend,</b> on real PostgreSQL and Redis.<li><b>6 in the browser,</b> including a full campaign with three users, a lost connection, phone size and printing.</ul>
-
-<h2>11. How to run it</h2>
+Shehzad Mehboob, 241893, BSCS-5A, Air University<br>Submitted to Mr. Obaid Ullah Khan<br>
+Code: github.com/shehzadmehboob/umbra-241893</p>
+<div class="key"><p><b>Meridian result:</b> H4 is supported with 99.82%, from five clear stations. H4 is a disk of radius 10 km, centred at y = 0 km. It is the best fit out of seven options, not a direct measurement of the asteroid.</p>
+<p><b>Best network:</b> Bannu, Chitral, Dadu, Jhelum and Kaghan. 14 of 14 credits, score 0.368430.</p></div>
+<h2>1. What I did</h2>
+<p>I fixed the rules in the starter that did not match the paper, then built the full app. The director plans and locks the network, the observer reports, and the analyst publishes the result.</p>
+<p><b>Stack:</b> React, Redux, NestJS, TypeORM, PostgreSQL, Redis, NGINX with two backend copies, Prometheus, Grafana, Docker and GitHub Actions.</p>
+<h2>2. Main problems fixed</h2>
+<table><thead><tr><th style="width:50%">In the starter<th>Now</thead>
+<tr><td>Clock offset was added<td>Subtracted
+<tr><td>Station on the disk's edge was a HIT<td>MISS
+<tr><td>Contact at exactly 0 ms was ignored<td>Counted
+<tr><td>Stations in one weather zone counted separately<td>Only the best one counts
+<tr><td>Wind scale different in training and app<td>Same in both
+<tr><td>Unlikely readings gave NaN<td>Always a valid number
+<tr><td>Wrong revisions, equal timings and early sealing allowed<td>Rejected with 400 or 409
+<tr><td>Reused key with different data accepted<td>Rejected with 409
+<tr><td>Old and live versions mixed in the cache<td>Cached separately
+<tr><td>New catalogue changed old campaigns<td>Each campaign keeps its own copy</table>
+<h2 class="page">3. Screens</h2>
+<figure class="fig"><img src="screens/plan.png"><figcaption>Plan: choosing the network</figcaption></figure>
+<figure class="fig"><img src="screens/reconstruct.png"><figcaption>Reconstruct: the readings fit the H4 disk</figcaption></figure>
+<figure class="fig page"><div class="pair"><img src="screens/observe.png"><img src="screens/observe-phone.png"></div><figcaption>Observe: laptop and phone</figcaption></figure>
+<h2>4. Network choices</h2>
+<table><thead><tr><th>Case<th>Best network<th class="n">Credits<th class="n">Score</thead>
+<tr><td>Normal, or one extra credit<td>Bannu, Chitral, Dadu, Jhelum, Kaghan<td class="n">14<td class="n">0.368430
+<tr><td>Clearest skies, or above 70%<td>Astore, Chitral, Eagle, Kaghan<td class="n">14<td class="n">0.280499
+<tr><td>Without Kaghan<td>Bannu, Dadu, Eagle, Gul, Jhelum<td class="n">14<td class="n">0.365421</table>
+<p>Clear sky alone is not enough. A station only helps if the possible shadows look different from it. In my second-site example, moving one site to another weather zone raised the best score from 0.286956 to 0.290160.</p>
+<h2>5. Weather model</h2>
+<table><thead><tr><th>Method<th class="n">Brier, nights 91 to 120 (lower is better)</thead><tr><td>Constant<td class="n">0.2526<tr><td><b>Logistic regression (used)</b><td class="n">0.1755<tr><td>Cloud table<td class="n">0.1892</table>
+<h2>6. Meridian</h2>
+<table><thead><tr><th>Station<th>Final reading<th class="n">Corrected time, ms<th class="n">H4 predicts, ms</thead>
+<tr><td>Bannu<td>MISS<td class="n">none<td class="n">stays visible<tr><td>Dadu<td>HIT<td class="n">−1490 to 10<td class="n">−1500 to 0<tr><td>Gul<td>HIT (revision 2, first was CLOUD)<td class="n">−1375 to 1125<td class="n">−1375 to 1125<tr><td>Jhelum<td>HIT<td class="n">−240 to 1240<td class="n">−250 to 1250<tr><td>Kaghan<td>MISS<td class="n">none<td class="n">stays visible</table>
+<table><thead><tr><th>Candidate<th class="n">H4<th class="n">H1<th class="n">H3<th class="n">H5<th class="n">H6<th class="n">H7<th class="n">H2</thead>
+<tr><td>After Dadu (version 4)<td class="n">60.14%<td class="n">32.72%<td class="n">5.27%<td class="n">0.78%<td class="n">0.62%<td class="n">0.39%<td class="n">0.08%<tr><td>Sealed (version 9)<td class="n"><b>99.82%</b><td class="n">0.02%<td class="n">&lt;0.01%<td class="n">0.15%<td class="n">&lt;0.01%<td class="n">&lt;0.01%<td class="n">&lt;0.01%</table>
+<p>After Dadu it was still inconclusive. Gul and Jhelum also saw the star disappear, which ruled out H1. With clouds everywhere, no claim could be made.</p>
+<h2>7. Testing and load</h2>
+<ul><li>All 61 tests pass: 37 for calculations, 18 for the backend and 6 in the browser.<li>1,000 operations with 20 users: p95 was 63.7 ms and nothing failed.<li>With one server killed: nothing failed, and all 100 decisions were saved exactly once.<li>A broken release was rejected and the old version came back with the same data.<li>GitHub runs the tests, image scan and full Docker setup on every push to main.</ul>
+<h2>8. How to run</h2>
 <pre>npm ci
 npm run build
-npm test
 npm start          then open http://127.0.0.1:3000</pre>
-<p>Passwords are <code>director-local</code>, <code>observer-local</code> and <code>analyst-local</code>. To run everything in Docker:</p>
-<pre>node scripts/setup.cjs
-docker compose up -d --build --wait      then open http://127.0.0.1:8080</pre>
-<p>The Docker passwords are in the <code>.env</code> file that the first command makes. For a new catalogue, replace <code>data/sky.json</code>, restart and open a new campaign name.</p>
-
-<h2>12. GitHub and what is left</h2>
-<p>The code is on GitHub at <b>github.com/shehzadmehboob/umbra-241893</b>. On every push, GitHub checks the code, runs all the tests, scans the Docker image, starts the full Docker setup, runs a campaign and the load test on it, and then publishes the image. All of these passed on 31 December with the official images and PostgreSQL 17. The first run also helped me find a bug: my load test needed Meridian to exist already, so it failed on a fresh install. I fixed that.</p>
-<ul><li>The image is not deployed to staging or an exam server from GitHub, because that needs my own server. I tested the release and rollback script on a local registry instead.<li>Grafana starts, but I only checked that its queries work. I have not looked at the dashboard itself.<li>The work items are GitHub issues with acceptance points. I wrote them down after most of the work was done, not before. The release record went through a pull request, but earlier commits went straight to main.<li>I didn't have time for a usability test with another person.</ul>
+<p>Passwords: <code>director-local</code>, <code>observer-local</code>, <code>analyst-local</code>. Docker steps are in README.md.</p>
+<h2>9. Not done</h2>
+<ul><li>Usability test with another person.<li>Deployment to a real server.<li>Checking the Grafana dashboard on screen.<li>The GitHub issues were written after most of the work, not before.</ul>
 </html>
