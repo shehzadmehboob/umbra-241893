@@ -262,7 +262,7 @@ export function Chords({ world, night, candidate }) {
   const ys = rows.map(({ s }) => s.y);
   const lo = Math.min(h.centre - h.radius, ...ys) - 2,
     hi = Math.max(h.centre + h.radius, ...ys) + 2;
-  const gutter = 78;
+  const gutter = 100;
   const k = Math.min((width - gutter * 2) / (2 * reach), 460 / (hi - lo));
   const X = (x) => width / 2 + x * k,
     Y = (y) => (hi - y) * k;
