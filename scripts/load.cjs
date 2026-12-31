@@ -51,15 +51,26 @@ async function run() {
     version: step,
     ...(step ? { action: "lock" } : { action: "plan", sites: ["Dadu", "Gul"] }),
   });
-  for (let i = 0; i < 100; i++) await hit("api/night/meridian", analyst);
+  // A campaign with nine versions, so the run needs no earlier data.
+  const history = `load-${mark}-history`;
+  for (let v = 0; v < 9; v++) {
+    const r = await hit("api/night/" + history, director, {
+      key: `${mark}-history-${v}`,
+      version: v,
+      action: "plan",
+      sites: v % 2 ? ["Dadu", "Gul"] : ["Bannu", "Kaghan"],
+    });
+    if (r.status !== 201) throw Error("Could not prepare the history campaign");
+  }
+  for (let i = 0; i < 100; i++) await hit("api/night/" + history, analyst);
   const jobs = [];
   names.forEach((n, i) => {
     jobs.push({ n, i, step: 0 });
   });
   for (let i = 0; i < 850; i++)
-    jobs.push({ path: "api/night/" + (i % 2 ? "meridian" : target) });
+    jobs.push({ path: "api/night/" + (i % 2 ? history : target) });
   for (let i = 0; i < 50; i++)
-    jobs.push({ path: `api/night/meridian?at=${i % 10}` });
+    jobs.push({ path: `api/night/${history}?at=${i % 10}` });
   for (let i = jobs.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [jobs[i], jobs[j]] = [jobs[j], jobs[i]];
@@ -185,4 +196,7 @@ async function run() {
   )
     process.exitCode = 1;
 }
-run();
+run().catch((e) => {
+  console.error(e.message);
+  process.exitCode = 1;
+});
