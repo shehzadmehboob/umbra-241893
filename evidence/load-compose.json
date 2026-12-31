@@ -1,0 +1,58 @@
+{
+  "label": "compose",
+  "seed": 301,
+  "at": "2026-12-31T08:38:54.708Z",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 2,
+    "memoryGB": 8,
+    "node": "v22.24.0"
+  },
+  "mix": {
+    "live": 850,
+    "historical": 50,
+    "decisions": 100,
+    "clients": 20,
+    "pace": 0
+  },
+  "operations": 1000,
+  "seconds": 2.7206590019999997,
+  "perSecond": 367.55800681558554,
+  "all": {
+    "n": 1000,
+    "p50": 50.85739000000001,
+    "p95": 122.26482800000008
+  },
+  "liveReads": {
+    "n": 850,
+    "p50": 47.53695999999991,
+    "p95": 111.49730899999986
+  },
+  "decisions": {
+    "n": 100,
+    "p50": 83.71124099999997,
+    "p95": 172.077808
+  },
+  "unexpectedFailures": 0,
+  "failureRate": 0,
+  "failures": {},
+  "byReplica": {
+    "west": 500,
+    "east": 500
+  },
+  "readSource": {
+    "database": 597,
+    "opening": 303
+  },
+  "deliberateConflicts": {
+    "409": 10
+  },
+  "reconciliation": {
+    "acceptedKeys": 100,
+    "journalKeys": 100,
+    "missing": [],
+    "duplicated": [],
+    "recoveredByResend": [],
+    "unresolved": []
+  }
+}

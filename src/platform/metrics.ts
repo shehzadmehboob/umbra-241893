@@ -21,3 +21,7 @@ export const replays = new Counter({
   name: "umbra_replayed_commands_total",
   help: "Commands answered from the journal",
 });
+// Start every series at zero so dashboards and rates work from the first scrape.
+for (const result of ["hit", "miss", "bypass"]) reads.inc({ result }, 0);
+for (const action of ["plan", "lock", "report", "seal"])
+  commits.inc({ action }, 0);

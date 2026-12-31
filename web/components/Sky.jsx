@@ -120,7 +120,17 @@ export function Sky({
             out && "set aside",
             inside && "in shadow now",
           ].filter(Boolean);
-          const flip = f.X(s.x) > f.width - 90;
+          // Put the name on the left when a neighbour or the edge is in the way.
+          const crowd = (side) =>
+            world.stations.some((n) => {
+              const dx = side * (f.X(n.x) - f.X(s.x)),
+                dy = Math.abs(f.Y(n.y) - f.Y(s.y));
+              return n.id !== s.id && dx > 0 && dx < 62 && dy < 13;
+            });
+          const flip = f.X(s.x) > f.width - 90 || (crowd(1) && !crowd(-1));
+          const stacked = world.stations
+            .slice(0, world.stations.indexOf(s))
+            .filter((n) => n.x === s.x && n.y === s.y).length;
           return (
             <g
               key={s.id}
@@ -153,7 +163,7 @@ export function Sky({
               <text
                 x={flip ? -15 : 15}
                 textAnchor={flip ? "end" : "start"}
-                y="5"
+                y={5 + 15 * stacked}
               >
                 {s.id}
               </text>
@@ -261,6 +271,7 @@ export function Chords({ world, night, candidate }) {
       <svg
         width={width}
         height={(hi - lo) * k}
+        viewBox={`0 0 ${width} ${(hi - lo) * k}`}
         role="img"
         aria-label={`Corrected readings against candidate ${h.id}. The readings table holds the same values.`}
       >

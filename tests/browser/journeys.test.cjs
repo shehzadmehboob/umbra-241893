@@ -186,4 +186,18 @@ test("journey 4: phone width, keyboard access and expiry", async () => {
   await enter(page, "analyst");
   await page.getByRole("heading", { name: "Stations" }).waitFor();
 });
+test("journey 5: the publication prints whole, without controls", async () => {
+  const page = await operator("analyst", "/c/meridian-ui/publication");
+  await page.getByText("not a measured size").waitFor();
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 690, height: 980 });
+  assert.equal(await page.locator("header").isVisible(), false);
+  assert.equal(
+    await page.getByRole("button", { name: "Print" }).isVisible(),
+    false,
+  );
+  const box = await page.locator(".chords svg").boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 690, "the chart is cut off");
+  await page.getByText(/^Campaign meridian-ui, version 9\. Release/).waitFor();
+});
 test("no page raised a script error", () => assert.deepEqual(problems, []));

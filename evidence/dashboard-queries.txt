@@ -1,0 +1,10 @@
+Every Grafana panel query, run against live Prometheus
+Requests per second by replica: success, 2 series
+95th percentile latency by replica: success, 2 series
+HTTP failure rate (5xx share): success, 1 series
+Responses per second by class: success, 2 series
+Cache hit ratio: success, 0 series
+Accepted scientific decisions per second: success, 4 series
+Accepted scientific decisions per second: success, 1 series
+Replica availability: success, 2 series
+Firing alerts: success, 0 series

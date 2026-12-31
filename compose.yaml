@@ -7,8 +7,9 @@ x-config: &config
   ANALYST_PASSWORD: ${ANALYST_PASSWORD:?}
   RELEASE: ${RELEASE:-local}
 x-api: &api
+  # Built once by migrate; both replicas then run that same image.
   image: ${IMAGE:-umbra:local}
-  build: .
+  pull_policy: never
   restart: unless-stopped
   stop_grace_period: 15s
   depends_on:

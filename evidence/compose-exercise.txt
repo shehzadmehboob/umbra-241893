@@ -1,0 +1,72 @@
+Compose exercise, 2026-12-31T08:37:58Z. Real compose.yaml, Dockerfile, NGINX 1.29.4, Prometheus 3.5.0.
+Base images were stand-ins built from this machine's binaries, because the public registry was unreachable. PostgreSQL is 16 here, 17 in the file. Grafana was a placeholder.
+
+## Services
+cache Up 32 seconds (healthy)
+db Up 32 seconds (healthy)
+east Up 28 seconds (healthy)
+edge Up 22 seconds
+grafana Up 32 seconds
+migrate Exited (0) 28 seconds ago
+prometheus Up 32 seconds
+west Up 28 seconds (healthy)
+
+## Two replicas answer one address
+{"ok":true,"node":"east","release":"local"}
+{"ok":true,"node":"west","release":"local"}
+{"ok":true,"node":"east","release":"local"}
+{"ok":true,"node":"west","release":"local"}
+
+## Full campaign through the edge
+{
+  id: 'trial-1798706279162',
+  phase: 'Sealed',
+  entries: 8,
+  sites: [ 'Bannu', 'Chitral', 'Dadu', 'Jhelum', 'Kaghan' ]
+}
+
+## Meridian
+meridian 1 Draft 
+meridian 2 Live 
+meridian 3 Live Bannu
+meridian 4 Live Dadu
+meridian 5 Live Gul
+meridian 6 Live Jhelum
+meridian 7 Live Kaghan
+meridian 8 Live Gul
+meridian 9 Sealed 
+Campaign meridian, version 9: 5 stations with clear readings support candidate H4 at 99.8%, a disk of radius 10 km centred at y = 0 km. The next candidate, H5, holds 0.2%. Umbra compared 7 candidate shadows chosen before the event; it did not measure the asteroid directly. The radius is a property of the best-supported candidate, not a measured size.
+
+## Metrics blocked at the edge
+metrics 404
+metrics/ 404
+METRICS 404
+
+## Database and cache have no public port
+cache 
+db 
+
+## Redis stopped, campaign continues
+{
+  id: 'trial-1798706280305',
+  phase: 'Sealed',
+  entries: 8,
+  sites: [ 'Bannu', 'Chitral', 'Dadu', 'Jhelum', 'Kaghan' ]
+}
+
+## One replica stopped
+[('RedundancyLost', 'firing')]
+{
+  id: 'trial-1798706309217',
+  phase: 'Sealed',
+  entries: 8,
+  sites: [ 'Bannu', 'Chitral', 'Dadu', 'Jhelum', 'Kaghan' ]
+}
+
+## Replica replaced, new container
+      3 {"ok":true,"node":"east","release":"local"}
+      3 {"ok":true,"node":"west","release":"local"}
+active alerts: 0
+
+## Load through Compose
+{'operations': 1000, 'perSecond': 367.55800681558554, 'all': {'n': 1000, 'p50': 50.85739000000001, 'p95': 122.26482800000008}, 'liveReads': {'n': 850, 'p50': 47.53695999999991, 'p95': 111.49730899999986}, 'failureRate': 0, 'byReplica': {'west': 500, 'east': 500}}

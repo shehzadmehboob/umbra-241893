@@ -1,0 +1,122 @@
+
+> umbra-observatory@1.0.0 test:integration
+> node --test --test-concurrency=1 tests/integration/*.test.cjs
+
+TAP version 13
+# Subtest: a token issued by one replica is accepted by the other
+ok 1 - a token issued by one replica is accepted by the other
+  ---
+  duration_ms: 2126.385585
+  type: 'test'
+  ...
+# Subtest: refusals: 400, 401, 403 and 409 share one body
+ok 2 - refusals: 400, 401, 403 and 409 share one body
+  ---
+  duration_ms: 164.18596
+  type: 'test'
+  ...
+# Subtest: an expired session says so
+ok 3 - an expired session says so
+  ---
+  duration_ms: 3212.919923
+  type: 'test'
+  ...
+# Subtest: replay: the same command returns its original reply on any replica
+ok 4 - replay: the same command returns its original reply on any replica
+  ---
+  duration_ms: 88.635621
+  type: 'test'
+  ...
+# Subtest: race: 24 first decisions across replicas, exactly one wins
+ok 5 - race: 24 first decisions across replicas, exactly one wins
+  ---
+  duration_ms: 175.296825
+  type: 'test'
+  ...
+# Subtest: race: one key sent 12 times is recorded once
+ok 6 - race: one key sent 12 times is recorded once
+  ---
+  duration_ms: 89.201461
+  type: 'test'
+  ...
+# Subtest: locks: a busy campaign waits with a bound, others carry on
+ok 7 - locks: a busy campaign waits with a bound, others carry on
+  ---
+  duration_ms: 4025.502486
+  type: 'test'
+  ...
+# Subtest: cache: live, historical and cross-replica reads never mix
+ok 8 - cache: live, historical and cross-replica reads never mix
+  ---
+  duration_ms: 117.556299
+  type: 'test'
+  ...
+# Subtest: cache: essential decisions continue without Redis
+ok 9 - cache: essential decisions continue without Redis
+  ---
+  duration_ms: 876.720913
+  type: 'test'
+  ...
+# Subtest: custody: the journal refuses edits, deletion and truncation
+ok 10 - custody: the journal refuses edits, deletion and truncation
+  ---
+  duration_ms: 35.045357
+  type: 'test'
+  ...
+# Subtest: custody: a later catalogue leaves an opened campaign reproducible
+ok 11 - custody: a later catalogue leaves an opened campaign reproducible
+  ---
+  duration_ms: 1013.462354
+  type: 'test'
+  ...
+# Subtest: start-up refuses a broken catalogue in plain language
+ok 12 - start-up refuses a broken catalogue in plain language
+  ---
+  duration_ms: 415.50045
+  type: 'test'
+  ...
+# Subtest: review: a comparison never touches the sealed record
+ok 13 - review: a comparison never touches the sealed record
+  ---
+  duration_ms: 130.512206
+  type: 'test'
+  ...
+# Subtest: export replays independently and exposes tampering
+ok 14 - export replays independently and exposes tampering
+  ---
+  duration_ms: 530.264699
+  type: 'test'
+  ...
+# Subtest: telemetry: decisions count once, labels stay bounded, no secrets
+ok 15 - telemetry: decisions count once, labels stay bounded, no secrets
+  ---
+  duration_ms: 49.855252
+  type: 'test'
+  ...
+# Subtest: upgrade: an inherited database keeps its campaigns
+ok 16 - upgrade: an inherited database keeps its campaigns
+  ---
+  duration_ms: 1609.173092
+  type: 'test'
+  ...
+# Subtest: an unavailable database is not reported as an empty campaign
+ok 17 - an unavailable database is not reported as an empty campaign
+  ---
+  duration_ms: 1291.012659
+  type: 'test'
+  ...
+# Subtest: killing a replica loses no accepted decision
+ok 18 - killing a replica loses no accepted decision
+  ---
+  duration_ms: 868.149804
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16950.681194

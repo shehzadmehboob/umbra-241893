@@ -1,0 +1,38 @@
+Release and rollback exercise, 2026-12-31T08:38:59Z, local registry, ops/release.sh
+
+good image: 127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181
+bad image:  127.0.0.1:5000/umbra@sha256:9e00908f1110d73a691702ad9ee496751594600129ea2aea4b6b104b9564ed92
+
+meridian before: 9 decisions, 20d369f3780576bd56e7d298e2d5164b
+
+## Promote the good image
+127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181: Pulling from umbra
+Digest: sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181
+Status: Image is up to date for 127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181
+127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181
+{
+  id: 'trial-1798706347412',
+  phase: 'Sealed',
+  entries: 8,
+  sites: [ 'Bannu', 'Chitral', 'Dadu', 'Jhelum', 'Kaghan' ]
+}
+released good-1
+health: {"ok":true,"node":"west","release":"good-1"}
+
+## Promote a broken image
+127.0.0.1:5000/umbra@sha256:9e00908f1110d73a691702ad9ee496751594600129ea2aea4b6b104b9564ed92: Pulling from umbra
+Digest: sha256:9e00908f1110d73a691702ad9ee496751594600129ea2aea4b6b104b9564ed92
+Status: Image is up to date for 127.0.0.1:5000/umbra@sha256:9e00908f1110d73a691702ad9ee496751594600129ea2aea4b6b104b9564ed92
+127.0.0.1:5000/umbra@sha256:9e00908f1110d73a691702ad9ee496751594600129ea2aea4b6b104b9564ed92
+dependency failed to start: container umbra-east-1 is unhealthy
+release bad-2 failed; restoring 127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181 good-1
+{
+  id: 'trial-1798706357475',
+  phase: 'Sealed',
+  entries: 8,
+  sites: [ 'Bannu', 'Chitral', 'Dadu', 'Jhelum', 'Kaghan' ]
+}
+exit 1
+health: {"ok":true,"node":"east","release":"good-1"}
+active: 127.0.0.1:5000/umbra@sha256:461d731cdea3b0881f0386b6590eae805c3f8be83f57ffab81a727494a611181 good-1
+meridian after:  9 decisions, 20d369f3780576bd56e7d298e2d5164b

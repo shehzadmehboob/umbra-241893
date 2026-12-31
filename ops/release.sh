@@ -6,16 +6,15 @@ set -euo pipefail
 : "${RELEASE:?commit identifier expected from /health}"
 PROJECT=${PROJECT:-umbra}
 mkdir -p "$RELEASE_DIR"
-cp "$RELEASE_DIR/.env" .env
-trap 'rm -f .env' EXIT
+ENV_FILE="$RELEASE_DIR/.env"
 previous=$(cat "$RELEASE_DIR/active" 2>/dev/null || true)
-dc() { docker compose -p "$PROJECT" "$@"; }
+dc() { docker compose --env-file "$ENV_FILE" -p "$PROJECT" "$@"; }
 launch() { # image release
-  IMAGE="$1" RELEASE="$2" dc up -d --no-build --wait --wait-timeout 150 || return 1
+  IMAGE="$1" RELEASE="$2" dc up -d --no-build --wait --wait-timeout ${WAIT:-150} || return 1
   local seen
   seen=$(curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health) || return 1
   case "$seen" in *"\"release\":\"$2\""*) ;; *) echo "unexpected release: $seen"; return 1 ;; esac
-  BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs || return 1
+  BASE_URL=http://127.0.0.1:8080 node --env-file="$ENV_FILE" scripts/rehearsal.cjs || return 1
 }
 [[ "$IMAGE" == *@sha256:* ]] || { echo "IMAGE must be pinned by digest"; exit 1; }
 docker pull "$IMAGE"

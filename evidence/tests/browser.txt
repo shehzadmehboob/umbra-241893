@@ -1,0 +1,50 @@
+
+> umbra-observatory@1.0.0 test:browser
+> node --test tests/browser/*.test.cjs
+
+TAP version 13
+# Subtest: journey 1: Meridian, three consoles, two replicas
+ok 1 - journey 1: Meridian, three consoles, two replicas
+  ---
+  duration_ms: 10377.258355
+  type: 'test'
+  ...
+# Subtest: journey 2: a lost reply is recovered without a second record
+ok 2 - journey 2: a lost reply is recovered without a second record
+  ---
+  duration_ms: 2138.877074
+  type: 'test'
+  ...
+# Subtest: journey 3: a shared historical link survives sign-in and live updates
+ok 3 - journey 3: a shared historical link survives sign-in and live updates
+  ---
+  duration_ms: 4613.467362
+  type: 'test'
+  ...
+# Subtest: journey 4: phone width, keyboard access and expiry
+ok 4 - journey 4: phone width, keyboard access and expiry
+  ---
+  duration_ms: 4007.499695
+  type: 'test'
+  ...
+# Subtest: journey 5: the publication prints whole, without controls
+ok 5 - journey 5: the publication prints whole, without controls
+  ---
+  duration_ms: 672.565216
+  type: 'test'
+  ...
+# Subtest: no page raised a script error
+ok 6 - no page raised a script error
+  ---
+  duration_ms: 1.131378
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22383.26999

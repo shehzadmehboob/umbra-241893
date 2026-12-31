@@ -1,29 +1,125 @@
-<!doctype html><meta charset="utf-8"><title>Umbra exam report</title><style>
-@page{size:A4;margin:18mm}body{font:11pt/1.45 "DejaVu Sans",Arial,sans-serif;font-family:Arial,sans-serif;color:#2d1b30}h1{font-size:26pt;margin:0}h2{font-size:15pt;margin:18pt 0 5pt;color:#a63d1d;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:10pt}td,th{text-align:left;border-bottom:1px solid #ccb;padding:4pt 6pt 4pt 0;vertical-align:top}tr,img{break-inside:avoid}img{width:100%;border-radius:6px}code{font-size:9.5pt}</style>
-<h1>Umbra</h1><p>CS-301L Full Stack Web Development Lab, final examination, 31 December 2026<br>Shehzad Mehboob, 241893, BSCS-5A</p>
-<h2>What was built</h2><p>The inherited starter is now a working observatory. A director chooses and locks a telescope network, observers report from a phone, and an analyst ranks the candidate shadows and publishes a defensible result. It uses React, Redux, NestJS, TypeORM, PostgreSQL and Redis, with two API replicas behind NGINX.</p>
-<h2>Result for campaign Meridian</h2><p>H4 is supported at 99.82% from five clear stations. H4 is a candidate disk of radius 10 km centred at y = 0 km. Umbra compared seven disks chosen in advance; it did not measure the asteroid, so the radius is not a direct measurement. Gul's corrected contacts are -1375 to 1125 ms after revision 2.</p><table><tr><th>Station<th>Reading<th>Network time, ms<tr><td>Bannu<td>MISS, revision 1<td>none<tr><td>Dadu<td>HIT, revision 1<td>-1490 to 10<tr><td>Gul<td>CLOUD, then HIT in revision 2<td>-1375 to 1125<tr><td>Jhelum<td>HIT, revision 1<td>-240 to 1240<tr><td>Kaghan<td>MISS, revision 1<td>none</table><p>After Dadu's report (version 4) the result was inconclusive: H4 60.14%, H1 32.72%, H3 5.27%. The later readings raised H4 to 99.82% and cut H1 to 0.02%. If every reading were CLOUD, only the priors would remain and no claim could be made.</p>
-<img src="screens/reconstruct.png" style="width:70%">
-<h2>Recommended network</h2><p>Bannu, Chitral, Dadu, Jhelum and Kaghan: 14 of 14 credits, score 0.368430, best of 996 feasible plans. Sending telescopes to every site above 70% (clearest first) keeps Astore, Chitral, Eagle and Kaghan and scores only 0.280499, because clear skies alone do not separate the candidates.</p><p>One extra credit changes nothing: the best network still costs 14, so it buys no new information. Without Kaghan, the best choice becomes Bannu, Dadu, Eagle, Gul and Jhelum at 0.365421.</p><p>In the second-site catalogue, First + Third wins (0.286956) while both donated sites share a zone. Moving Second to its own zone makes First + Second best (0.290160), a gain of 0.003204.</p>
-<img src="screens/plan.png">
-<h2>Defects found in the starter and corrected</h2><table><tr><th>Defect<th>Correction
-<tr><td>Clock offset was added<td>Network time = local reading minus offset
-<tr><td>A grazing station (d = R) counted as a HIT<td>It is a MISS
-<tr><td>A disappearance starting at 0 ms was treated as no disappearance<td>Classified from geometry
-<tr><td>Stations in one weather zone treated as independent<td>Only the best forecast in each zone counts
-<tr><td>Wind divided by 20 when serving, 25 when training<td>The model file now carries its own scales
-<tr><td>Ties ignored tolerance, count and name order<td>Full tie-break rule
-<tr><td>Posterior became NaN for unlikely evidence<td>Calculated in logarithms
-<tr><td>Skipped revisions, equal contacts and early sealing were accepted<td>Refused with 400 or 409
-<tr><td>A reused key was compared by action only and returned the current state<td>Full command compared; original reply returned
-<tr><td>History and live views shared one cache key<td>One key per immutable version
-<tr><td>/metrics/ could bypass the public block<td>All spellings are blocked at the proxy<tr><td>A new catalogue changed sealed campaigns<td>Catalogue and model are frozen with each campaign</table>
-<p>Run <code>node scripts/baseline-repro.cjs dist</code> to repeat ten of these checks. The starter fails all ten; this release passes all ten. Saved output is in <code>evidence/</code>.</p>
-<h2>Weather forecast</h2><table><tr><th>Model<th>Development Brier (nights 76-90)<th>Final Brier (nights 91-120, 360 rows)<tr><td>Constant<td>0.2493<td>0.2526<tr><td>Logistic, selected<td>0.1747<td>0.1755<tr><td>Cloud-band table<td>0.1854<td>0.1892</table><p>The model forecasts usable sky, not a disappearance. It is trained on synthetic nights and should not be used for real sites.</p>
-<h2>Data integrity</h2><p>Each accepted command runs in one transaction: campaign lock, key check, rule check, new state, journal entry and stored reply. The journal cannot be updated or deleted. A waiting command gives up after four seconds and can be sent again with the same key.</p>
-<h2>Interface</h2><p>The three rooms follow one night. Planning is at dusk, observing uses the dim red light astronomers use to protect their night vision, and reconstruction is at dawn. Every map value is also in a table and works from the keyboard.</p><img src="screens/observe-phone.png" style="width:30%">
-<h2>Testing</h2><p>37 calculation and rule tests, and 18 integration tests on real PostgreSQL and Redis, pass. Five browser tests also pass. They cover a full three-operator campaign, recovery of a lost reply, a shared historical link, and phone and keyboard use. Expected results come from a separate calculation in <code>tests/reference.cjs</code>, compared over 40 seeded campaigns.</p>
-<h2>Load and recovery</h2><table><tr><th>Run (1,000 operations, 20 clients)<th>p50<th>p95<th>Failures<tr><td>Healthy, full speed, 620 per second<td>28.4 ms<td>63.7 ms<td>0<tr><td>Healthy, paced<td>4.3 ms<td>8.7 ms<td>0<tr><td>One replica killed, paced<td>4.1 ms<td>9.0 ms<td>0</table><p>The alert fired 21 seconds after the replica was killed and cleared after it returned. All 100 accepted decisions were in the journal exactly once. A database backup restored into a second database replayed to the same result. On 200,000 events, the index cut the latest-version lookup from 21.9 ms to 0.04 ms.</p>
-<h2>Run it</h2><p><code>npm ci</code>, <code>npm run build</code>, <code>npm test</code>, <code>npm start</code>, then open http://127.0.0.1:3000. Passwords: director-local, observer-local, analyst-local. For the full service: <code>node scripts/setup.cjs</code> then <code>docker compose up -d --build --wait</code>, and open http://127.0.0.1:8080. See README.md.</p>
-<h2>What is not proven</h2><ul><li>The Docker images could not be downloaded in the build environment. The Compose file validates, and the same parts were run directly: two replicas, NGINX, PostgreSQL 16, Redis and Prometheus. Grafana was not started.<li>The GitHub Actions pipeline, registry, staging and rollback are written but have not run on GitHub.<li>There is no usability record, Agile board or reviewed pull request yet. None has been invented.</ul>
-<h2>Use of AI</h2><p>AI (Claude) was used, as the paper permits, for requirements analysis, code, interface, tests and this report. Its output was checked with the independent calculation, integration tests and browser journeys described above.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Umbra examination report, 241893</title><style>
+@page{size:A4;margin:17mm 18mm 16mm;@bottom-left{content:"241893, Umbra examination report";font:9pt Arial;color:#674a56}@bottom-right{content:counter(page);font:9pt Arial;color:#674a56}}
+body{font:11pt/1.45 "Hanken Grotesk",Arial,sans-serif;color:#2d1b30;margin:0}
+@font-face{font-family:"Hanken Grotesk";src:url(../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2);font-weight:100 900}
+h1{font-size:44pt;font-weight:300;letter-spacing:-.04em;margin:0;line-height:1}
+h2{font-size:17pt;font-weight:500;letter-spacing:-.015em;margin:20pt 0 5pt;color:#a63d1d;break-after:avoid}
+h3{font-size:12pt;margin:12pt 0 3pt;break-after:avoid}p{margin:0 0 7pt}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin:5pt 0 9pt;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #d9c9ba;padding:4.5pt 9pt 4.5pt 0;vertical-align:top}thead th{color:#674a56;font-weight:500}thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right}
+img{display:block;width:100%;border-radius:7px;margin:6pt 0 3pt}figure{margin:0 0 9pt;break-inside:avoid}figcaption{font-size:9.5pt;color:#674a56}
+code,pre{font:9.5pt "DejaVu Sans Mono",monospace}pre{background:#f8efe4;padding:8pt 10pt;border-radius:6px;margin:4pt 0 9pt;white-space:pre-wrap;break-inside:avoid}
+.two{display:grid;grid-template-columns:1.62fr 1fr;gap:14pt;align-items:start}ul{padding-left:14pt;margin:0 0 8pt}li{margin-bottom:3pt}.page{break-before:page}.key{background:#f8efe4;border-radius:8px;padding:10pt 13pt;margin:10pt 0}
+.key p:last-child{margin:0}
+</style>
+<h1>Umbra</h1>
+<p style="margin-top:8pt">The night a star disappeared. Final examination, CS-301L Full Stack Web Development Lab<br>
+Shehzad Mehboob, roll number 241893, BSCS-5A, Air University. 31 December 2026. Examiner: Mr. Obaid Ullah Khan</p>
+<div class="key"><p><b>Result.</b> Campaign Meridian supports candidate H4 at 99.82%, using clear readings from five stations. H4 is a disk of radius 10 km centred at y = 0 km. Umbra compared seven disks chosen before the event. It did not measure the asteroid, so 10 km describes the best-supported candidate and is not a measured size.</p>
+<p><b>Recommended network.</b> Bannu, Chitral, Dadu, Jhelum and Kaghan, for 14 of 14 credits. It is the best of 996 feasible plans.</p>
+<p><b>Release.</b> All 61 automated tests pass. The Docker service ran, lost a replica and rolled back a bad release without losing a decision.</p></div>
+
+<h2>1. What was delivered</h2>
+<p>The inherited starter was corrected and extended into a complete observatory. A director chooses and locks a telescope network. Observers report from their phones. An analyst ranks the candidate shadows and publishes a result that anyone can recalculate.</p>
+<table><thead><tr><th>Layer<th>Technology<th>Responsibility</thead>
+<tr><td>Browser<td>React, Redux Toolkit, React Router, Bootstrap grid<td>Plan, Observe and Reconstruct rooms, and the publication
+<tr><td>Edge<td>NGINX<td>One address in front of two API replicas
+<tr><td>API<td>NestJS, class-validator, JWT<td>Roles, validation, scientific rules, one error format
+<tr><td>Record<td>PostgreSQL, TypeORM migrations<td>Append-only journal and frozen opening data
+<tr><td>Cache<td>Redis<td>Saved copies of finished versions, never the source of truth
+<tr><td>Monitoring<td>Prometheus, Grafana<td>Traffic, latency, failures, decisions and two alerts</table>
+<p>One decision travels like this: the browser sends a command with a unique key and the version it was based on. NestJS checks the role and payload. PostgreSQL locks that campaign, the rules decide, and the new state, journal entry and reply are saved in one transaction. Other browsers show the new version within about three seconds.</p>
+
+<h2 class="page">2. The interface</h2>
+<p>The three rooms follow one night. Planning is at dusk, observing uses the dim red light that protects an astronomer's night vision, and reconstruction is at dawn. The shadow on the map really is a shadow: a station's light goes out as the disk passes over it.</p>
+<figure><img src="screens/plan.png"><figcaption>Plan, with an unsaved recommendation. The saved plan, the preview and the locked network are always labelled.</figcaption></figure>
+<div class="two"><div><figure><img src="screens/reconstruct.png"><figcaption>Reconstruct. The heavy lines are measured disappearances, drawn over the leading candidate.</figcaption></figure>
+<h3>Choices made for each user</h3><ul><li><b>Observer:</b> large controls, and a separate minus button because many phone keypads have no minus key.<li><b>Director:</b> cost, forecast, predicted times and evidence for a station in one place.<li><b>Analyst:</b> any reading can be removed temporarily, and the official record stays unchanged.<li><b>Everyone:</b> each map value is also in a table, the map works from the keyboard, and state is never shown by colour alone.</ul>
+<h3>When the connection fails</h3><p>An unanswered command is kept on the device and marked unconfirmed. Sending it again uses the same key, so it cannot be recorded twice.</p></div>
+<figure><img src="screens/observe-phone.png"><figcaption>Observe at 390 pixels.</figcaption></figure></div>
+
+<h2 class="page">3. Defects found in the starter</h2>
+<p>The starter's own seven tests passed while these rules were wrong. The first ten can be repeated with <code>node scripts/baseline-repro.cjs dist</code>: none hold on the original, and all ten hold now.</p>
+<table><thead><tr><th style="width:47%">Inherited behaviour<th>Corrected behaviour</thead>
+<tr><td>The clock offset was added to readings<td>Network time is the local reading minus the offset
+<tr><td>A station exactly on the disk's edge was a HIT<td>It is a MISS, decided before rounding
+<tr><td>A disappearance starting at 0 ms was ignored<td>Geometry decides, not the time value
+<tr><td>Two stations in one weather zone counted separately<td>Only the best forecast in a zone counts
+<tr><td>Wind was divided by 25 in training and 20 in use<td>The model file carries its own scales
+<tr><td>Very unlikely evidence produced invalid numbers<td>Calculated with logarithms, always finite
+<tr><td>A HIT could start and end at the same time<td>Refused with 400
+<tr><td>Revisions could be skipped or repeated<td>Each must be exactly the next number
+<tr><td>MISS and CLOUD accepted contact times<td>Refused with 400
+<tr><td>A campaign could be sealed after one report<td>Every deployed station must report first
+<tr><td>Ties ignored tolerance, station count and name<td>The full tie-break order applies
+<tr><td>A repeated key was compared by action only and returned the current state<td>The whole command is compared and the original reply returned
+<tr><td>Live and historical views shared a cache entry<td>Each version has its own entry
+<tr><td>A new catalogue changed old campaigns<td>Catalogue and model are frozen with the campaign
+<tr><td><code>/metrics/</code> slipped past the public block<td>Every spelling is blocked</table>
+
+<h2 class="page">4. Choosing the network</h2>
+<table><thead><tr><th>Question<th>Best network<th class="n">Credits<th class="n">Score</thead>
+<tr><td>Reference campaign<td>Bannu, Chitral, Dadu, Jhelum, Kaghan<td class="n">14<td class="n">0.368430
+<tr><td>One extra credit<td>No change<td class="n">14<td class="n">0.368430
+<tr><td>Clearest skies first<td>Astore, Chitral, Eagle, Kaghan<td class="n">14<td class="n">0.280499
+<tr><td>Sites above 70%<td>Nine qualify; the same four fit<td class="n">14<td class="n">0.280499
+<tr><td>Without Kaghan<td>Bannu, Dadu, Eagle, Gul, Jhelum<td class="n">14<td class="n">0.365421
+<tr><td>Without Dadu<td>Bannu, Gul, Indus, Jhelum, Kaghan<td class="n">14<td class="n">0.337753</table>
+<ul><li><b>Why clear skies are not enough:</b> a site is useful only if one candidate darkens it and another does not. Jhelum has a 43% forecast but separates pairs that clearer sites cannot.<li><b>The extra credit</b> bought no new information. The best network still costs 14.<li><b>Method:</b> every feasible plan is scored. The largest assessed catalogue has 31,179 combinations at most, so no shortcut is needed.</ul>
+<h3>The second-site debate</h3>
+<p>In <code>data/second-site.json</code>, sites First and Second share a weather zone, and First + Third is the best plan at 0.286956. Moving only Second to a separate zone makes First + Second best at 0.290160. The move gains 0.003204, because the two sites no longer depend on the same sky. This rests on the simulation's zone rule and does not prove how real neighbouring sites behave.</p>
+
+<h2>5. Forecasting usable skies</h2>
+<table><thead><tr><th>Model<th class="n">Brier, nights 76 to 90<th class="n">Brier, nights 91 to 120</thead>
+<tr><td>Constant<td class="n">0.2493<td class="n">0.2526<tr><td><b>Logistic regression, in use</b><td class="n">0.1747<td class="n">0.1755<tr><td>Cloud-band table<td class="n">0.1854<td class="n">0.1892</table>
+<ul><li>Models were fitted on nights 1 to 75 and chosen on 76 to 90. The final test used 360 rows from nights 91 to 120.<li>The forecast is slightly optimistic on the final nights: 45% were usable, against 52% in training.<li>One station has only 30 final nights, about six in each probability band, so station-level results are weak evidence.<li><b>Effect on the decision:</b> a constant forecast would send Gul and Indus. The trained model sends Chitral and Kaghan instead.<li>The archive is synthetic. The model must not be used for real telescopes.</ul>
+
+<h2 class="page">6. Campaign Meridian</h2>
+<table><thead><tr><th>Station<th>Effective reading<th class="n">Local time, ms<th class="n">Network time, ms<th class="n">H4 predicts, ms</thead>
+<tr><td>Bannu<td>MISS, revision 1<td class="n">none<td class="n">none<td class="n">stays visible
+<tr><td>Dadu<td>HIT, revision 1<td class="n">−1490 to 10<td class="n">−1490 to 10<td class="n">−1500 to 0
+<tr><td>Gul<td>CLOUD, then HIT in revision 2<td class="n">−1325 to 1175<td class="n">−1375 to 1125<td class="n">−1375 to 1125
+<tr><td>Jhelum<td>HIT, revision 1<td class="n">−140 to 1340<td class="n">−240 to 1240<td class="n">−250 to 1250
+<tr><td>Kaghan<td>MISS, revision 1<td class="n">none<td class="n">none<td class="n">stays visible</table>
+<table><thead><tr><th>Candidate<th class="n">Before the event<th class="n">Version 4, after Dadu<th class="n">Version 9, sealed</thead>
+<tr><td><b>H4</b><td class="n">22.00%<td class="n">60.14%<td class="n"><b>99.82%</b><tr><td>H1<td class="n">12.00%<td class="n">32.72%<td class="n">0.02%<tr><td>H3<td class="n">18.00%<td class="n">5.27%<td class="n">under 0.01%<tr><td>H5<td class="n">14.00%<td class="n">0.78%<td class="n">0.15%<tr><td>H6<td class="n">11.00%<td class="n">0.62%<td class="n">under 0.01%<tr><td>H7<td class="n">7.00%<td class="n">0.39%<td class="n">under 0.01%<tr><td>H2<td class="n">16.00%<td class="n">0.08%<td class="n">under 0.01%<tr><td>Verdict<td class="n">none<td class="n">Inconclusive<td class="n">H4 supported</table>
+<p>At version 4, Dadu fitted H1 and H4 almost equally. Gul and Jhelum then removed H1, because H1 would have left both of them visible. Bannu and Kaghan do not separate H4 from its closest rival, H5.</p>
+<p><b>If every station had been clouded out,</b> the probabilities would return to the starting column and no claim could be made. The application then suggests which site would tell the most.</p>
+<p><b>If two candidates predict the same contacts</b> at every deployed station, both are kept and named. No reading there could separate them.</p>
+
+<h2>7. Protecting the record</h2>
+<ul><li><b>One decision, one record.</b> When 24 different first decisions arrived together at two replicas, one was accepted and 23 received 409. The same command sent 12 times was recorded once.<li><b>Locks.</b> Each command locks its campaign name, then its row. Waiting stops after four seconds with a safe-to-retry answer. Other campaigns carry on.<li><b>History.</b> The database refuses to update or delete journal entries. Version zero is the opening state, and version n is the first n decisions.<li><b>Replay.</b> <code>scripts/replay.cjs</code> recalculates a result from the exported file and names the first difference. A backup restored into a second database replayed identically.<li><b>Index.</b> With 200,000 events, finding the latest version fell from 21.9 ms to 0.04 ms. Adding 1,000 events rose from 2.1 to 4.6 ms.</ul>
+
+<h2 class="page">8. Running, failing and recovering</h2>
+<table><thead><tr><th>1,000 operations, 20 clients<th class="n">Per second<th class="n">p50<th class="n">p95<th class="n">Live-read p95<th class="n">Failures</thead>
+<tr><td>Healthy, full speed<td class="n">620<td class="n">28.4 ms<td class="n">63.7 ms<td class="n">59.5 ms<td class="n">0
+<tr><td>Healthy, paced<td class="n">22<td class="n">4.3 ms<td class="n">8.7 ms<td class="n">6.7 ms<td class="n">0
+<tr><td>Paced, one replica killed<td class="n">22<td class="n">4.1 ms<td class="n">9.0 ms<td class="n">6.8 ms<td class="n">0
+<tr><td>Inside Docker Compose<td class="n">368<td class="n">50.9 ms<td class="n">122.3 ms<td class="n">111.5 ms<td class="n">0</table>
+<p>The targets were a live-read p95 below 500 ms and fewer than 1% failures. Each run included 100 decisions on 50 campaigns, and every accepted key was in the journal exactly once. The machine had 2 cores and 8 GB of memory.</p>
+<ul><li><b>Lost replica:</b> the alert fired 21 seconds after one replica was killed. The other served everything, and the alert cleared after the replica returned.<li><b>Redis stopped:</b> a full campaign still completed, using PostgreSQL directly.<li><b>Bad release:</b> a deliberately broken image failed its health check. The previous image was restored automatically, and Meridian's nine decisions had the same checksum before and after.</ul>
+
+<h2>9. Testing</h2>
+<table><thead><tr><th>Suite<th class="n">Passed<th>What it covers</thead>
+<tr><td>Calculations and rules<td class="n">37<td>Compared with a separate calculation in <code>tests/reference.cjs</code> over 40 seeded campaigns and an 18-station catalogue
+<tr><td>Integration<td class="n">18<td>Real PostgreSQL and Redis: roles, retries, races, locks, cache, database upgrade and replay
+<tr><td>Browser<td class="n">6<td>Full three-person campaign, lost reply, shared history link, phone, keyboard and printing</table>
+<p>Probabilities are compared within 0.000000001. Selected stations and verdicts must match exactly.</p>
+
+<h2>10. How to run it</h2>
+<p>On a laptop with Node.js 22.12 or newer:</p>
+<pre>npm ci
+npm run build
+npm test
+npm start          then open http://127.0.0.1:3000</pre>
+<p>Local passwords are <code>director-local</code>, <code>observer-local</code> and <code>analyst-local</code>. With Docker:</p>
+<pre>node scripts/setup.cjs
+docker compose up -d --build --wait      then open http://127.0.0.1:8080</pre>
+<p>Docker passwords are in the generated <code>.env</code> file. To use a new catalogue, replace <code>data/sky.json</code>, restart, and open a new campaign name.</p>
+
+<h2>11. What is not proven</h2>
+<ul><li><b>Docker images:</b> the public registry was unreachable. The real Dockerfile and Compose file ran on substitute base images, with PostgreSQL 16 in place of 17.<li><b>Grafana</b> was not started. Its panel queries were all run successfully against live Prometheus.<li><b>GitHub:</b> the pipeline is written but has not run there. The release script was tested with a local registry.<li><b>Still missing:</b> a usability session with another person, an Agile board, and a reviewed pull request.</ul>
+
+<h2>12. Use of AI</h2>
+<p>The paper permits AI and asks for a record of it. Claude was used for requirements analysis, code, tests and documentation. Its claims were checked with the independent calculation, the original starter as a comparison, and the tests above. <code>docs/ai-record.md</code> lists each claim, its check and the outcome.</p>
+</html>

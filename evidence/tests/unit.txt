@@ -1,0 +1,236 @@
+
+> umbra-observatory@1.0.0 test
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: roles: only the right console may act
+ok 1 - roles: only the right console may act
+  ---
+  duration_ms: 2.044445
+  type: 'test'
+  ...
+# Subtest: payload: fields from another action are refused
+ok 2 - payload: fields from another action are refused
+  ---
+  duration_ms: 0.321883
+  type: 'test'
+  ...
+# Subtest: contacts: the second reading must be strictly later
+ok 3 - contacts: the second reading must be strictly later
+  ---
+  duration_ms: 0.329516
+  type: 'test'
+  ...
+# Subtest: revisions advance by exactly one
+ok 4 - revisions advance by exactly one
+  ---
+  duration_ms: 0.266198
+  type: 'test'
+  ...
+# Subtest: sealing waits for every site, then nothing changes again
+ok 5 - sealing waits for every site, then nothing changes again
+  ---
+  duration_ms: 0.161702
+  type: 'test'
+  ...
+# Subtest: a refused command leaves the earlier state untouched
+ok 6 - a refused command leaves the earlier state untouched
+  ---
+  duration_ms: 0.108511
+  type: 'test'
+  ...
+# Subtest: command meaning ignores the order of selected sites
+ok 7 - command meaning ignores the order of selected sites
+  ---
+  duration_ms: 0.208848
+  type: 'test'
+  ...
+# Subtest: geometry: a grazing station is a MISS, a sliver inside is a HIT
+ok 8 - geometry: a grazing station is a MISS, a sliver inside is a HIT
+  ---
+  duration_ms: 0.846317
+  type: 'test'
+  ...
+# Subtest: geometry: exact halves round towards positive infinity
+ok 9 - geometry: exact halves round towards positive infinity
+  ---
+  duration_ms: 0.858098
+  type: 'test'
+  ...
+# Subtest: geometry: every reference contact matches the independent sum
+ok 10 - geometry: every reference contact matches the independent sum
+  ---
+  duration_ms: 0.31054
+  type: 'test'
+  ...
+# Subtest: forecast: serving applies the scales used in training
+ok 11 - forecast: serving applies the scales used in training
+  ---
+  duration_ms: 0.231794
+  type: 'test'
+  ...
+# Subtest: forecast: absent or impossible weather is refused by name
+ok 12 - forecast: absent or impossible weather is refused by name
+  ---
+  duration_ms: 0.478054
+  type: 'test'
+  ...
+# Subtest: forecast: a probability of 1 belongs to the last band
+ok 13 - forecast: a probability of 1 belongs to the last band
+  ---
+  duration_ms: 0.307894
+  type: 'test'
+  ...
+# Subtest: planning: one zone shares one visibility threshold
+ok 14 - planning: one zone shares one visibility threshold
+  ---
+  duration_ms: 0.794244
+  type: 'test'
+  ...
+# Subtest: planning: reference optimum, by independent enumeration
+ok 15 - planning: reference optimum, by independent enumeration
+  ---
+  duration_ms: 38.398416
+  type: 'test'
+  ...
+# Subtest: planning: 40 seeded campaigns agree on the exact selection
+ok 16 - planning: 40 seeded campaigns agree on the exact selection
+  ---
+  duration_ms: 65.362584
+  type: 'test'
+  ...
+# Subtest: planning: largest assessed catalogue is exact and quick
+ok 17 - planning: largest assessed catalogue is exact and quick
+  ---
+  duration_ms: 1253.537057
+  type: 'test'
+  ...
+# Subtest: planning: ties fall to cost, then count, then ASCII order
+ok 18 - planning: ties fall to cost, then count, then ASCII order
+  ---
+  duration_ms: 0.371978
+  type: 'test'
+  ...
+# Subtest: planning: no feasible plan is a readable refusal
+ok 19 - planning: no feasible plan is a readable refusal
+  ---
+  duration_ms: 0.225012
+  type: 'test'
+  ...
+# Subtest: planning: the 70% policy may deploy nothing
+ok 20 - planning: the 70% policy may deploy nothing
+  ---
+  duration_ms: 0.208026
+  type: 'test'
+  ...
+# Subtest: planning: over budget, over limit and repeats are refused
+ok 21 - planning: over budget, over limit and repeats are refused
+  ---
+  duration_ms: 0.22388
+  type: 'test'
+  ...
+# Subtest: inference: clock offsets are removed, not added
+ok 22 - inference: clock offsets are removed, not added
+  ---
+  duration_ms: 0.517188
+  type: 'test'
+  ...
+# Subtest: inference: a disappearance starting at exactly 0 ms still counts
+ok 23 - inference: a disappearance starting at exactly 0 ms still counts
+  ---
+  duration_ms: 0.297081
+  type: 'test'
+  ...
+# Subtest: inference: seeded evidence matches the independent posterior
+ok 24 - inference: seeded evidence matches the independent posterior
+  ---
+  duration_ms: 2.50062
+  type: 'test'
+  ...
+# Subtest: inference: hopeless evidence stays finite and sums to one
+ok 25 - inference: hopeless evidence stays finite and sums to one
+  ---
+  duration_ms: 0.270313
+  type: 'test'
+  ...
+# Subtest: inference: equal candidates rank by identifier and are reported
+ok 26 - inference: equal candidates rank by identifier and are reported
+  ---
+  duration_ms: 0.936524
+  type: 'test'
+  ...
+# Subtest: verdict: a single clear station is never enough
+ok 27 - verdict: a single clear station is never enough
+  ---
+  duration_ms: 0.161222
+  type: 'test'
+  ...
+# Subtest: Meridian: corrected contacts, distribution and verdict
+ok 28 - Meridian: corrected contacts, distribution and verdict
+  ---
+  duration_ms: 2.069411
+  type: 'test'
+  ...
+# Subtest: catalogue: each defect is named in plain language
+ok 29 - catalogue: each defect is named in plain language
+  ---
+  duration_ms: 0.530887
+  type: 'test'
+  ...
+# Subtest: training: a clean run recreates the committed model
+ok 30 - training: a clean run recreates the committed model
+  ---
+  duration_ms: 143.530871
+  type: 'test'
+  ...
+# Subtest: central transit
+ok 31 - central transit
+  ---
+  duration_ms: 1.119433
+  type: 'test'
+  ...
+# Subtest: outside disk
+ok 32 - outside disk
+  ---
+  duration_ms: 0.147106
+  type: 'test'
+  ...
+# Subtest: forecast range
+ok 33 - forecast range
+  ---
+  duration_ms: 0.32588
+  type: 'test'
+  ...
+# Subtest: initial distribution
+ok 34 - initial distribution
+  ---
+  duration_ms: 0.228798
+  type: 'test'
+  ...
+# Subtest: plan budget
+ok 35 - plan budget
+  ---
+  duration_ms: 6.945163
+  type: 'test'
+  ...
+# Subtest: draft keeps previous state
+ok 36 - draft keeps previous state
+  ---
+  duration_ms: 0.383427
+  type: 'test'
+  ...
+# Subtest: duplicate site
+ok 37 - duplicate site
+  ---
+  duration_ms: 0.425879
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1937.808344
